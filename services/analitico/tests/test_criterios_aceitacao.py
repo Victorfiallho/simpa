@@ -74,7 +74,7 @@ def test_rf05_ca01_indicadores_em_cada_nivel_de_agregacao(cliente, rota, validas
     assert resposta.status_code == 200
     dados = resposta.json()["dados"]
     assert dados["inscricoes_validas"] == validas
-    assert INDICADORES <= set(dados["media"])
+    assert set(dados["media"]) >= INDICADORES
     assert dados["frequencia"]["media"] is not None
 
 

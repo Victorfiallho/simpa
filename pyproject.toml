@@ -16,11 +16,14 @@ extend-exclude = ["services/*/migrations/versions"]
 [tool.ruff.lint]
 # E/W = estilo PEP8 | F = erros (variável não usada etc.) | I = ordem dos imports
 # N = nomenclatura | B = bugs comuns | S = segurança (bandit) | UP = sintaxe moderna
-select = ["E", "W", "F", "I", "N", "B", "S", "UP"]
+# SIM/RET/C4/PIE/PERF = simplificações e desempenho (refatoração final, Fase 3)
+select = ["E", "W", "F", "I", "N", "B", "S", "UP", "SIM", "RET", "C4", "PIE", "PERF"]
 
 [tool.ruff.lint.per-file-ignores]
 # Nos testes, assert e senhas falsas fixas são esperados; `Decimal as D` deixa as contas legíveis
 "**/tests/**" = ["S101", "S105", "S106", "N817"]
+# A lista das 27 UFs numa linha só (com .split()) é mais legível que 27 strings soltas.
+"services/auth/app/schemas_perfil.py" = ["SIM905"]
 
 # ---------- Testes (RNF07) ----------
 # Cada serviço tem o próprio pytest.ini; rode `pytest` dentro de services/<servico>.
