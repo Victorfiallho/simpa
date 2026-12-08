@@ -6,11 +6,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.excecoes import Conflito
+from app.core.excecoes import Conflito, RecursoNaoEncontrado, RegraDeNegocioViolada
 from app.core.paginacao import Paginacao
 from app.core.seguranca import criar_token, gerar_hash_senha, senha_confere
 from app.models import Usuario
-from app.schemas import Token, UsuarioResumo
+from app.schemas import Token, UsuarioAlteracao, UsuarioResumo
 from app.services import bloqueio
 
 logger = logging.getLogger("auth.usuarios")
@@ -117,3 +117,80 @@ def listar(
         .offset(pagina.deslocamento)
     ).all()
     return list(itens), total
+
+
+# ---------- Gestão pelo administrador (D03) ----------
+
+
+def obter(db: Session, usuario_id: int) -> Usuario:
+    usuario = db.get(Usuario, usuario_id)
+    if usuario is None:
+        raise RecursoNaoEncontrado(f"Usuário {usuario_id} não encontrado.")
+    return usuario
+
+
+def _admins_ativos(db: Session) -> int:
+    return (
+        db.scalar(
+            select(func.count())
+            .select_from(Usuario)
+            .where(Usuario.role == "admin", Usuario.ativo.is_(True))
+        )
+        or 0
+    )
+
+
+def alterar(db: Session, usuario_id: int, dados: UsuarioAlteracao, *, quem_altera: int) -> Usuario:
+    """Muda nome de usuário, perfil ou situação. Regras que evitam trancar o sistema:
+
+    * ninguém desativa a si mesmo nem tira o próprio perfil de admin;
+    * o último admin ativo não pode ser desativado nem rebaixado;
+    * o perfil aluno não muda (ele depende do cadastro no acadêmico).
+    """
+    usuario = obter(db, usuario_id)
+    mudancas = dados.model_dump(exclude_unset=True)
+    novo_role = mudancas.get("role")
+    desativar = mudancas.get("ativo") is False
+
+    if novo_role is not None and novo_role != usuario.role and usuario.role == "aluno":
+        raise RegraDeNegocioViolada(
+            "O perfil de um aluno não pode ser trocado.", codigo="PERFIL_ALUNO_FIXO"
+        )
+    deixa_de_ser_admin = usuario.role == "admin" and (
+        desativar or (novo_role is not None and novo_role != "admin")
+    )
+    if deixa_de_ser_admin and usuario.id == quem_altera:
+        raise RegraDeNegocioViolada(
+            "Você não pode desativar nem rebaixar o próprio usuário.", codigo="ALTERA_A_SI_MESMO"
+        )
+    if deixa_de_ser_admin and usuario.ativo and _admins_ativos(db) <= 1:
+        raise RegraDeNegocioViolada(
+            "É preciso manter ao menos um administrador ativo.", codigo="ULTIMO_ADMIN"
+        )
+    if "nome_usuario" in mudancas and mudancas["nome_usuario"] != usuario.nome_usuario:
+        ocupado = db.scalar(
+            select(Usuario.id).where(
+                Usuario.nome_usuario == mudancas["nome_usuario"], Usuario.id != usuario.id
+            )
+        )
+        if ocupado is not None:
+            raise Conflito("Nome de usuário já cadastrado.", codigo="USUARIO_DUPLICADO")
+
+    for campo, valor in mudancas.items():
+        if valor is not None:
+            setattr(usuario, campo, valor)
+    db.commit()
+    logger.info(
+        "usuario alterado",
+        extra={"dados": {"usuario_id": usuario.id, "campos": sorted(mudancas), "por": quem_altera}},
+    )
+    return usuario
+
+
+def redefinir_senha(db: Session, usuario_id: int, senha: str, *, quem_altera: int) -> None:
+    """Troca a senha (só o hash é gravado) e libera o login se estava bloqueado por erros."""
+    usuario = obter(db, usuario_id)
+    usuario.senha_hash = gerar_hash_senha(senha)
+    bloqueio.limpar(db, usuario.email)
+    db.commit()
+    logger.info("senha redefinida", extra={"dados": {"usuario_id": usuario.id, "por": quem_altera}})

@@ -19,7 +19,15 @@ from app.core.paginacao import Paginacao, paginacao
 from app.core.respostas import Resposta, RespostaPaginada, resposta, resposta_paginada
 from app.core.seguranca import UsuarioAtual, exigir_roles, jwks, usuario_atual
 from app.models import Usuario
-from app.schemas import Login, RegistroAuditoria, Token, UsuarioResumo
+from app.schemas import (
+    Login,
+    NovaSenha,
+    RegistroAuditoria,
+    Token,
+    UsuarioAlteracao,
+    UsuarioNovo,
+    UsuarioResumo,
+)
 from app.schemas_perfil import PerfilAtualizacao, PerfilSaida
 from app.services import auditoria, perfil, usuarios
 from app.services.perfil import TAMANHO_MAXIMO_FOTO
@@ -134,6 +142,45 @@ def listar_usuarios(
     não devolve e-mail nem dados pessoais."""
     itens, total = usuarios.listar(db, pagina, role=role, ativo=ativo)
     return resposta_paginada(UsuarioResumo, itens, total, pagina.pagina, pagina.limite)
+
+
+SoAdmin = Annotated[UsuarioAtual, Depends(exigir_roles("admin"))]
+
+
+@app.post(
+    "/usuarios",
+    response_model=Resposta[UsuarioResumo],
+    status_code=201,
+    tags=["Usuários"],
+    responses={409: {"description": "Nome de usuário ou e-mail já cadastrado"}},
+)
+def criar_usuario(dados: UsuarioNovo, db: Sessao, admin: SoAdmin):
+    """Cadastra um usuário (só admin, D03). A senha é gravada apenas como hash bcrypt.
+    O perfil aluno exige `aluno_id`, o id do aluno no serviço acadêmico."""
+    usuario = usuarios.criar_usuario(
+        db, dados.nome_usuario, str(dados.email), dados.senha, dados.role, dados.aluno_id
+    )
+    logger.info("usuario criado", extra={"dados": {"usuario_id": usuario.id, "por": admin.id}})
+    return Resposta[UsuarioResumo](
+        dados=UsuarioResumo.model_validate(usuario), mensagem="Usuário criado."
+    )
+
+
+@app.patch("/usuarios/{usuario_id}", response_model=Resposta[UsuarioResumo], tags=["Usuários"])
+def alterar_usuario(usuario_id: int, dados: UsuarioAlteracao, db: Sessao, admin: SoAdmin):
+    """Muda nome de usuário, perfil ou situação (ativar/desativar). Só admin. Ninguém desativa
+    nem rebaixa a si mesmo, e o último admin ativo é preservado."""
+    usuario = usuarios.alterar(db, usuario_id, dados, quem_altera=admin.id)
+    return Resposta[UsuarioResumo](
+        dados=UsuarioResumo.model_validate(usuario), mensagem="Usuário atualizado."
+    )
+
+
+@app.put("/usuarios/{usuario_id}/senha", response_model=Resposta[None], tags=["Usuários"])
+def redefinir_senha(usuario_id: int, dados: NovaSenha, db: Sessao, admin: SoAdmin):
+    """Define uma nova senha para o usuário (só admin) e libera um login bloqueado."""
+    usuarios.redefinir_senha(db, usuario_id, dados.senha, quem_altera=admin.id)
+    return Resposta[None](dados=None, mensagem="Senha redefinida.")
 
 
 # ---------- Rotas internas (bloqueadas no gateway) ----------

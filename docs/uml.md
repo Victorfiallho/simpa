@@ -46,7 +46,7 @@ flowchart LR
 | Caso de uso | Requisito | Estado |
 |---|---|---|
 | Entrar no sistema | RF09 | Pronto (`POST /api/auth/login`) |
-| Gerenciar usuários | RF09 | Fase 3 (hoje só os usuários de demonstração) |
+| Gerenciar usuários | RF09, D03 | Pronto (só admin: criar, mudar perfil, desativar e redefinir senha; tela Usuários) |
 | Cadastrar turmas, disciplinas e alunos | RF01, RF02 | Pronto |
 | Inscrever aluno em disciplina | RF03, D01 | Pronto |
 | Lançar notas e frequência | RF03, D02 | Pronto |
