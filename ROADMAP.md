@@ -216,7 +216,7 @@ Tudo nesta fase fica em `services/analitico`. Os dados vêm do acadêmico, pelas
 - [x] Índices revisados contra as consultas reais (compostos filtro + ordenação, redundantes removidos); migrações conferidas contra os models por teste
 - [x] Medir no PostgreSQL com volume se as listagens paginadas ficam abaixo de 300 ms: ficam (10–25 ms com 3 mil alunos). As rotas agregadas do analítico levam ~3 s com 9 mil inscrições (D20); ver `docs/desempenho.md`
 - [x] CI de integração (`.github/workflows/integracao.yml`): sobe o ambiente completo e roda os testes entre serviços, os de navegador e a prova de restauração
-- [ ] Decidir se as rotas agregadas do analítico (`painel`, `alertas`, `predicao`, `cenarios`, `relatorios`, ~3 s com 9 mil inscrições) serão otimizadas agora (D20)
+- [x] Rotas agregadas do analítico (`painel`, `alertas`, `predicao`, `cenarios`, `relatorios`, ~3 s com 9 mil inscrições): cache por recorte invalidado pelos eventos processados (D20)
 - [ ] Refatoração final guiada pelo ruff e pela revisão em grupo
 
 ### 3.5 Documentação e apresentação — RNF05, RNF13
