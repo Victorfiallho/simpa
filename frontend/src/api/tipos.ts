@@ -23,6 +23,15 @@ export interface Usuario {
   role: Role;
 }
 
+/** Usuário como a gestão o vê (GET /auth/usuarios): sem e-mail nem dados pessoais. */
+export interface UsuarioResumo {
+  id: number;
+  nome_usuario: string;
+  role: Role;
+  ativo: boolean;
+  aluno_id: number | null;
+}
+
 export interface Token {
   access_token: string;
   expira_em_minutos: number;
