@@ -223,10 +223,11 @@ Tudo nesta fase fica em `services/analitico`. Os dados vêm do acadêmico, pelas
 - [x] `docs/rastreabilidade.md`: matriz ligando cada RF/RNF a models, services, rotas e testes
 - [ ] Revisar UML de casos de uso, UML de classes e DER para refletir o código final
 - [ ] Atualizar `decisoes.md` com as decisões tomadas nas Fases 1–3 *(a D14, entrega confiável por outbox, já está atualizada)*
-- [ ] Relatório técnico final: arquitetura, justificativa das análises, exemplos de indicadores e reflexão sobre o processo
+- [ ] Relatório técnico final: arquitetura, justificativa das análises, exemplos de indicadores e reflexão sobre o processo *(rascunho completo com capturas de tela; falta preencher capa e divisão do grupo e exportar o PDF para a entrega)*
 - [ ] README final com passo a passo completo e prints
-- [ ] Roteiro do pitch e ensaio cronometrado da demonstração
-- [ ] Lista de melhorias futuras (ex.: deploy em nuvem, HTTPS no gateway, token de vida curta com renovação e revogação; o *outbox* dos eventos já foi feito, D14)
+- [x] Roteiro do pitch: [docs/roteiro-apresentacao-entrega3.md](docs/roteiro-apresentacao-entrega3.md)
+- [ ] Ensaio cronometrado da demonstração
+- [x] Lista de melhorias futuras, no roteiro e no relatório final (ex.: deploy em nuvem, HTTPS no gateway, token de vida curta com renovação e revogação; o *outbox* dos eventos já foi feito, D14)
 
 **✔ Pronto quando:** todos os critérios de aceitação do SRS passam, o CI está verde, a matriz de rastreabilidade está completa e a demonstração roda do zero seguindo só o README.
 
