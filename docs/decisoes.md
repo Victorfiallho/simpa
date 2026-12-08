@@ -174,6 +174,26 @@ Formato de cada decisão: **Problema → Opções consideradas → Decisão → 
 - **Por que float aqui:** a regressão é uma estimativa e roda em `float` (numpy). A classificação oficial do RF07 continua em `Decimal` (D06) e não depende da predição.
 - **Limites, mostrados na tela:** é associação, não causa; a amostra é pequena e sintética; inscrições do mesmo aluno não são independentes; a projeção apoia o acompanhamento, mas não substitui a classificação oficial.
 
+## D22 — Auditoria das requisições por evento
+- **Problema:** o RF12 pede registrar cada requisição (quem, rota, status, tempo), mas os três serviços não podem gravar no banco do auth (D13), e a auditoria não pode atrasar nem derrubar a requisição do usuário.
+- **Opções:** (a) cada serviço grava num banco próprio; (b) chamada HTTP ao auth a cada requisição; (c) evento na fila.
+- **Decisão:** (c). Ao fim de cada requisição o serviço publica `log.requisicao` no RabbitMQ e o `auth-worker` grava a tabela `log_requisicao`. O `X-Request-ID` gerado no gateway vira o `correlation_id`. O registro tem só campos fixos: nunca corpo, cabeçalhos, senha, token ou CPF (o CPF que aparece num caminho é mascarado antes de sair).
+- **Consequências:** uma trilha só, consultada na tela de Auditoria por admin e coordenação; se o RabbitMQ cair, a requisição segue e só o registro se perde. Testes em `tests/test_auditoria.py` de cada serviço conferem que nada sensível é enviado.
+
+## D23 — Bloqueio temporário do login
+- **Problema:** sem limite, a rota de login aceita tentativa e erro de senha sem fim.
+- **Decisão:** depois de 5 erros seguidos para o mesmo e-mail, o login fica bloqueado por 60 s (429 `MUITAS_TENTATIVAS`), mesmo com a senha certa. A tabela `bloqueio_login` guarda só o hash SHA-256 do e-mail, e o bloqueio vale também para e-mails que não existem; o tempo de resposta de um e-mail inexistente é igual ao de uma senha errada. Assim a resposta não revela quais e-mails estão cadastrados.
+- **Consequências:** os limites ficam na configuração (`login_max_tentativas`, `login_bloqueio_segundos`). A redefinição de senha pelo admin libera o bloqueio.
+
+## D24 — Cabeçalhos de segurança no navegador
+- **Decisão:** o gateway envia `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` e `Permissions-Policy` em todas as respostas; a `Content-Security-Policy` fica no nginx do frontend, onde só a aplicação a recebe. É defesa em profundidade contra XSS e clickjacking, somada à recusa de `<` e `>` nos campos de texto.
+- **Consequências:** HTTPS e HSTS ficam para o proxy TLS de produção, na frente do gateway (melhoria futura).
+
+## D25 — Gestão de usuários pelo administrador
+- **Problema:** a D03 dá ao admin o direito de gerenciar usuários, mas até a Fase 3 só havia os usuários de demonstração.
+- **Decisão:** rotas `POST /usuarios`, `PATCH /usuarios/{id}` e `PUT /usuarios/{id}/senha`, só para admin, e a tela Usuários. Senha de 8 a 72 caracteres (o limite do bcrypt), gravada só como hash. Três regras evitam trancar o sistema: ninguém desativa ou rebaixa a si mesmo, o último admin ativo é preservado e o perfil de um aluno não muda (ele depende do cadastro no acadêmico).
+- **Consequências:** desativar substitui excluir (o histórico de auditoria continua apontando para o usuário). A listagem para a gestão continua sem e-mail nem dados pessoais.
+
 ---
 
 ## Princípios gerais adotados
