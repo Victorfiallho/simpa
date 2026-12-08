@@ -226,5 +226,6 @@ docs/                        SRS, DER, decisões, UML, códigos de erro, roteiro
 - [Matriz de rastreabilidade (RNF13)](docs/rastreabilidade.md)
 - [Medição de desempenho (RNF10)](docs/desempenho.md)
 - [Roteiro da apresentação da Entrega 2](docs/roteiro-apresentacao-entrega2.md) (falas e divisão entre os integrantes)
+- [Roteiro da apresentação final — Entrega 3](docs/roteiro-apresentacao-entrega3.md) (falas, demonstração e perguntas prováveis)
 - [Roadmap](ROADMAP.md)
 

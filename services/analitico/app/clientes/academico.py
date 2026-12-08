@@ -1,16 +1,26 @@
 """Cliente da API interna do serviço acadêmico (D14).
 
-O analítico não tem cópia das notas: busca sempre os valores atuais no acadêmico.
+O analítico não tem cópia das notas: busca os valores no acadêmico (D20). Para não trazer milhares
+de inscrições a cada tela, a lista de um recorte fica num cache curto, que se invalida sozinho
+quando o worker processa um evento novo (nota, frequência ou inscrição alterada).
 """
 
+import logging
+import threading
+import time
 from datetime import date
 from decimal import Decimal
 
 import httpx
 from pydantic import BaseModel
+from sqlalchemy import func, select
 
 from app.core.config import get_settings
+from app.core.database import get_sessionmaker
 from app.core.excecoes import RecursoNaoEncontrado, ServicoIndisponivel
+from app.models.evento_processado import EventoProcessado
+
+logger = logging.getLogger("analitico.academico")
 
 
 class Turma(BaseModel):
@@ -87,13 +97,48 @@ def buscar_inscricao(inscricao_id: int) -> Inscricao:
     return Inscricao.model_validate(_buscar(f"/internal/inscricoes/{inscricao_id}").json()["dados"])
 
 
+# ---------- Cache das inscrições por recorte (D20) ----------
+
+# Prazo máximo de um resultado guardado. Notas e frequências invalidam na hora (pela versão abaixo);
+# o prazo cobre o que não gera evento, como a troca do nome de um aluno.
+VALIDADE_DO_CACHE_S = 60
+_MAXIMO_DE_RECORTES = 32
+_cache: dict[tuple, tuple[float, tuple, list["Inscricao"]]] = {}
+_trava = threading.Lock()
+
+
+def versao_dos_dados() -> tuple | None:
+    """Muda sempre que o worker processa um evento do acadêmico. None se o banco não responder."""
+    try:
+        with get_sessionmaker()() as db:
+            return tuple(
+                db.execute(select(func.count(), func.max(EventoProcessado.processado_em))).one()
+            )
+    except Exception:  # sem versão confiável, não usa o cache
+        logger.warning("versao dos dados indisponivel; cache ignorado", exc_info=True)
+        return None
+
+
+def limpar_cache() -> None:
+    with _trava:
+        _cache.clear()
+
+
+def _baixar_inscricoes(params: dict) -> list[Inscricao]:
+    dados = _buscar("/internal/inscricoes", params).json()["dados"]
+    return [Inscricao.model_validate(item) for item in dados]
+
+
 def buscar_inscricoes(
     *,
     turma_id: int | None = None,
     disciplina_id: int | None = None,
     aluno_id: int | None = None,
     periodo_letivo: str | None = None,
+    usar_cache: bool = True,
 ) -> list[Inscricao]:
+    """Inscrições do recorte com notas e frequências. `usar_cache=False` força a busca no
+    acadêmico (o recálculo completo do risco usa assim)."""
     filtros = {
         "turma_id": turma_id,
         "disciplina_id": disciplina_id,
@@ -101,5 +146,26 @@ def buscar_inscricoes(
         "periodo_letivo": periodo_letivo,
     }
     params = {chave: valor for chave, valor in filtros.items() if valor is not None}
-    dados = _buscar("/internal/inscricoes", params).json()["dados"]
-    return [Inscricao.model_validate(item) for item in dados]
+    if not usar_cache:
+        return _baixar_inscricoes(params)
+
+    chave = tuple(sorted(params.items()))
+    versao = versao_dos_dados()
+    agora = time.monotonic()
+    with _trava:
+        guardado = _cache.get(chave)
+    if (
+        versao is not None
+        and guardado is not None
+        and guardado[1] == versao
+        and agora - guardado[0] < VALIDADE_DO_CACHE_S
+    ):
+        return list(guardado[2])
+
+    inscricoes = _baixar_inscricoes(params)
+    if versao is not None:
+        with _trava:
+            if len(_cache) >= _MAXIMO_DE_RECORTES:
+                _cache.pop(min(_cache, key=lambda k: _cache[k][0]))
+            _cache[chave] = (agora, versao, inscricoes)
+    return list(inscricoes)

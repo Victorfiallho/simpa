@@ -12,7 +12,7 @@ from app.services.risco import registrar
 
 
 def main() -> None:
-    inscricoes = academico.buscar_inscricoes()
+    inscricoes = academico.buscar_inscricoes(usar_cache=False)
     with get_sessionmaker()() as db:
         gravadas = sum(registrar(db, inscricao) is not None for inscricao in inscricoes)
     print(f"{len(inscricoes)} inscrições analisadas, {gravadas} com classificação nova gravada.")

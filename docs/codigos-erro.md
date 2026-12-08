@@ -63,6 +63,9 @@ Toda resposta da API tem o mesmo formato (RF10, RNF14). Em caso de erro, `status
 | HTTP | Código | Quando acontece | Origem |
 |---|---|---|---|
 | 409 | `USUARIO_DUPLICADO` | Nome de usuário ou e-mail já cadastrado | RF09 |
+| 422 | `ALTERA_A_SI_MESMO` | O administrador tentou desativar ou rebaixar o próprio usuário | D03 |
+| 422 | `ULTIMO_ADMIN` | A alteração deixaria o sistema sem nenhum administrador ativo | D03 |
+| 422 | `PERFIL_ALUNO_FIXO` | Tentativa de trocar o perfil de um usuário aluno | D03 |
 
 Para criar um código novo: crie a exceção com `codigo="..."` no service, acrescente uma linha aqui e um teste que confira o código.
 

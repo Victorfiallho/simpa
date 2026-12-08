@@ -22,6 +22,7 @@ import { MeuDesempenho } from './paginas/MeuDesempenho';
 import { MeuPerfil } from './paginas/MeuPerfil';
 import { Pendencias } from './paginas/Pendencias';
 import { Relatorios } from './paginas/Relatorios';
+import { Usuarios } from './paginas/Usuarios';
 import { VisaoGeral } from './paginas/VisaoGeral';
 import { useSessao } from './sessao';
 
@@ -178,6 +179,9 @@ function Aplicacao() {
           )}
           {(usuario?.role === 'admin' || usuario?.role === 'professor') && (
             <Route path="/lancamentos" element={paginaSemFiltros('Lançamentos', <Lancamentos />)} />
+          )}
+          {usuario?.role === 'admin' && (
+            <Route path="/usuarios" element={paginaSemFiltros('Usuários', <Usuarios />)} />
           )}
           <Route path="/copiloto" element={pagina('Copiloto', <Copiloto />)} />
           <Route path="/pendencias" element={pagina('Pendências', <Pendencias />)} />
