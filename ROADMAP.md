@@ -221,8 +221,8 @@ Tudo nesta fase fica em `services/analitico`. Os dados vêm do acadêmico, pelas
 
 ### 3.5 Documentação e apresentação — RNF05, RNF13
 - [x] `docs/rastreabilidade.md`: matriz ligando cada RF/RNF a models, services, rotas e testes
-- [ ] Revisar UML de casos de uso, UML de classes e DER para refletir o código final
-- [ ] Atualizar `decisoes.md` com as decisões tomadas nas Fases 1–3 *(a D14, entrega confiável por outbox, já está atualizada)*
+- [x] Revisar UML de casos de uso, UML de classes e DER para refletir o código final (perfil aluno, alertas, apoio, auditoria, outbox e eventos processados)
+- [x] Atualizar `decisoes.md` com as decisões tomadas nas Fases 1–3: D22 auditoria por evento, D23 bloqueio do login, D24 cabeçalhos de segurança, D25 gestão de usuários
 - [ ] Relatório técnico final: arquitetura, justificativa das análises, exemplos de indicadores e reflexão sobre o processo
 - [ ] README final com passo a passo completo e prints
 - [ ] Roteiro do pitch e ensaio cronometrado da demonstração
