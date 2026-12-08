@@ -11,6 +11,7 @@ import {
   NotebookPen,
   ScrollText,
   SlidersHorizontal,
+  UserCog,
   UserRound,
   Users,
 } from 'lucide-react';
@@ -40,6 +41,9 @@ const ITENS_DA_GESTAO = [
 // Cadastros: admin e coordenação. Lançamentos: admin e professor (D03).
 const ITEM_CADASTROS = { para: '/cadastros', rotulo: 'Cadastros', Icone: ClipboardList };
 const ITEM_LANCAMENTOS = { para: '/lancamentos', rotulo: 'Lançamentos', Icone: NotebookPen };
+
+// Gestão de usuários: só admin (D03).
+const ITEM_USUARIOS = { para: '/usuarios', rotulo: 'Usuários', Icone: UserCog };
 
 const ITEM_PERFIL = { para: '/perfil', rotulo: 'Meu perfil', Icone: UserRound };
 
@@ -74,6 +78,7 @@ export function BarraLateral() {
           ...(gestao ? [ITEM_CADASTROS] : []),
           ...(lanca ? [ITEM_LANCAMENTOS] : []),
           ...(gestao ? ITENS_DA_GESTAO : []),
+          ...(usuario?.role === 'admin' ? [ITEM_USUARIOS] : []),
           ITEM_PERFIL,
         ];
 
