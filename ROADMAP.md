@@ -217,7 +217,7 @@ Tudo nesta fase fica em `services/analitico`. Os dados vêm do acadêmico, pelas
 - [x] Medir no PostgreSQL com volume se as listagens paginadas ficam abaixo de 300 ms: ficam (10–25 ms com 3 mil alunos). As rotas agregadas do analítico levam ~3 s com 9 mil inscrições (D20); ver `docs/desempenho.md`
 - [x] CI de integração (`.github/workflows/integracao.yml`): sobe o ambiente completo e roda os testes entre serviços, os de navegador e a prova de restauração
 - [x] Rotas agregadas do analítico (`painel`, `alertas`, `predicao`, `cenarios`, `relatorios`, ~3 s com 9 mil inscrições): cache por recorte invalidado pelos eventos processados (D20)
-- [ ] Refatoração final guiada pelo ruff e pela revisão em grupo
+- [x] Refatoração final guiada pelo ruff: regras SIM, RET, C4, PIE e PERF ligadas e corrigidas. Fica de fora a complexidade (C901) de `viabilidade`, `interpretar` e `gerar_achados`, que pede quebrar funções testadas às vésperas da entrega
 
 ### 3.5 Documentação e apresentação — RNF05, RNF13
 - [x] `docs/rastreabilidade.md`: matriz ligando cada RF/RNF a models, services, rotas e testes

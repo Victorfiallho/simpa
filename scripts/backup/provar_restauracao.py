@@ -47,11 +47,11 @@ def esperar_saude(c: Compose, prazo: float = 300) -> None:
     while time.monotonic() < limite:
         saida = c.rodar("ps", "-a", "--format", "json").stdout.decode()
         estados = [json.loads(ln) for ln in saida.splitlines() if ln.strip()]
-        if estados and all(
+        prontos = estados and all(
             (e.get("Health") or e.get("State")) in ("healthy", "running") for e in estados
-        ):
-            if all(e.get("Health") != "starting" for e in estados):
-                return
+        )
+        if prontos and all(e.get("Health") != "starting" for e in estados):
+            return
         time.sleep(3)
     raise SystemExit(f"{c.projeto} não ficou saudável em {prazo}s")
 

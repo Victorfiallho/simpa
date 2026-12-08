@@ -33,12 +33,12 @@ def referencia(repositorio: Repositorio[M], id_: int) -> M:
 
 def garantir_reabertura(status_atual: str, status_novo: str | None, usuario: UsuarioAtual) -> None:
     """Só o administrador tira uma turma ou disciplina do status encerrada (D10)."""
-    if status_atual == "encerrada" and status_novo not in (None, "encerrada"):
-        if usuario.role != "admin":
-            raise AcessoNegado(
-                "Só o administrador pode reabrir o que está encerrado.",
-                codigo="REABERTURA_RESTRITA",
-            )
+    reabrindo = status_atual == "encerrada" and status_novo not in (None, "encerrada")
+    if reabrindo and usuario.role != "admin":
+        raise AcessoNegado(
+            "Só o administrador pode reabrir o que está encerrado.",
+            codigo="REABERTURA_RESTRITA",
+        )
 
 
 def garantir_disciplina_aberta(disciplina: Disciplina) -> None:

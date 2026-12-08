@@ -174,13 +174,13 @@ def gerar_pdf(relatorio: Relatorio) -> bytes:
 
     colunas_pdf = [0, 1, 3, 4, 5, 6, 7, 8, 9, 10]  # sem o e-mail, para caber na página
     dados = [[COLUNAS[i] for i in colunas_pdf]]
-    for linha in relatorio.linhas:
-        dados.append(
-            [
-                Paragraph(_texto(linha[i]), pequeno) if i in (1, 3, 4, 10) else _texto(linha[i])
-                for i in colunas_pdf
-            ]
-        )
+    dados.extend(
+        [
+            Paragraph(_texto(linha[i]), pequeno) if i in (1, 3, 4, 10) else _texto(linha[i])
+            for i in colunas_pdf
+        ]
+        for linha in relatorio.linhas
+    )
 
     tabela = Table(
         dados,
