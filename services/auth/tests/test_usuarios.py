@@ -151,10 +151,22 @@ def test_professor_com_aluno_id_e_recusado_pelo_banco(sessoes):
 def test_dois_usuarios_nao_dividem_o_mesmo_aluno(sessoes):
     from sqlalchemy.exc import IntegrityError
 
+    from app.core.excecoes import Conflito
+
     with sessoes() as db:
         usuarios.criar_usuario(db, "a1", "a1@aluno.dev", SENHA, "aluno", aluno_id=7)
-    with sessoes() as db, pytest.raises(IntegrityError):
+    # O serviço recusa antes, com um código claro...
+    with sessoes() as db, pytest.raises(Conflito) as erro:
         usuarios.criar_usuario(db, "a2", "a2@aluno.dev", SENHA, "aluno", aluno_id=7)
+    assert erro.value.codigo == "ALUNO_COM_LOGIN"
+    # ...e o banco continua garantindo, mesmo para quem gravar sem passar pelo serviço.
+    with sessoes() as db, pytest.raises(IntegrityError):
+        db.add(
+            Usuario(
+                nome_usuario="a3", email="a3@aluno.dev", senha_hash="x", role="aluno", aluno_id=7
+            )
+        )
+        db.commit()
 
 
 def test_usuario_aluno_demo_so_com_aluno_id(sessoes):
