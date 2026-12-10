@@ -19,6 +19,7 @@ import { useAnimacaoDosGraficos } from '../movimento';
 import { EIXO, GRADE } from '../paginas/VisaoGeral';
 import { Conteudo } from './Conteudo';
 import { Selo } from './Selo';
+import { GraficoAdiado } from './GraficoAdiado';
 
 function formatarNumero(valor: number, casas = 2): string {
   return valor.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
@@ -26,10 +27,10 @@ function formatarNumero(valor: number, casas = 2): string {
 
 function Modelo({ dados }: { dados: DadosPredicao }) {
   const modelo = dados.modelo!;
-  const animacao = useAnimacaoDosGraficos();
   const pontos = dados.previsoes
     .filter((p) => p.nota_n2_real !== null)
     .map((p) => ({ ...p, x: Number(p.nota_n2_real), y: Number(p.nota_n2_prevista) }));
+  const animacao = useAnimacaoDosGraficos(pontos.length);
 
   return (
     <div className="graficos">
@@ -74,7 +75,8 @@ function Modelo({ dados }: { dados: DadosPredicao }) {
             <p className="cartao-sub">Cada ponto é uma inscrição; quanto mais perto da diagonal, melhor</p>
           </div>
         </div>
-        <ResponsiveContainer width="100%" height={260}>
+        <GraficoAdiado altura={260}>
+<ResponsiveContainer width="100%" height="100%">
           <ScatterChart margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
             <CartesianGrid stroke={GRADE} strokeDasharray="3 4" />
             <XAxis type="number" dataKey="x" name="N2 real" domain={[0, 10]} ticks={[0, 2, 4, 6, 8, 10]} tick={EIXO} tickLine={false} axisLine={false} />
@@ -99,6 +101,7 @@ function Modelo({ dados }: { dados: DadosPredicao }) {
             <Scatter {...animacao} data={pontos} fill="#2c2c2c" fillOpacity={0.7} />
           </ScatterChart>
         </ResponsiveContainer>
+</GraficoAdiado>
         <p className="legenda">Eixo horizontal: N2 lançada. Eixo vertical: N2 prevista pelo modelo.</p>
       </section>
     </div>

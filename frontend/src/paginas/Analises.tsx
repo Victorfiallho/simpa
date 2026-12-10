@@ -20,6 +20,7 @@ import { Dica } from '../componentes/Dica';
 import { COR_SITUACAO, formatarNota, formatarPercentual, numero, ROTULO_SITUACAO } from '../dados/formato';
 import { useAnimacaoDosGraficos } from '../movimento';
 import { DistribuicaoMedias, EIXO, GRADE } from './VisaoGeral';
+import { GraficoAdiado } from '../componentes/GraficoAdiado';
 
 type Janela = 'acumulado' | 'N1';
 
@@ -70,7 +71,7 @@ function Estatisticas({ dados }: { dados: Indicadores }) {
 
 function Ranking({ dados }: { dados: Indicadores }) {
   const linhas = dados.por_disciplina.map((d) => ({ nome: rotuloDisciplina(d), media: numero(d.media) }));
-  const animacao = useAnimacaoDosGraficos();
+  const animacao = useAnimacaoDosGraficos(linhas.length);
   return (
     <section className="cartao">
       <div className="cartao-topo">
@@ -79,7 +80,8 @@ function Ranking({ dados }: { dados: Indicadores }) {
           <p className="cartao-sub">Média das inscrições de cada disciplina, da maior para a menor</p>
         </div>
       </div>
-      <ResponsiveContainer width="100%" height={Math.max(160, linhas.length * 40)}>
+      <GraficoAdiado altura={Math.max(160, linhas.length * 40)}>
+<ResponsiveContainer width="100%" height="100%">
         <BarChart data={linhas} layout="vertical" margin={{ top: 0, right: 40, bottom: 0, left: 0 }}>
           <XAxis type="number" domain={[0, 10]} hide />
           <YAxis type="category" dataKey="nome" width={200} tick={EIXO} tickLine={false} axisLine={false} />
@@ -88,6 +90,7 @@ function Ranking({ dados }: { dados: Indicadores }) {
           </Bar>
         </BarChart>
       </ResponsiveContainer>
+</GraficoAdiado>
     </section>
   );
 }
@@ -107,7 +110,8 @@ function Evolucao({ dados }: { dados: Indicadores }) {
           <p className="cartao-sub">Média só da N1 comparada à média acumulada (N1 + N2)</p>
         </div>
       </div>
-      <ResponsiveContainer width="100%" height={220}>
+      <GraficoAdiado altura={220}>
+<ResponsiveContainer width="100%" height="100%">
         <BarChart data={linhas} margin={{ top: 4, right: 4, bottom: 0, left: -18 }} barGap={4}>
           <CartesianGrid vertical={false} stroke={GRADE} strokeDasharray="3 4" />
           <XAxis dataKey="nome" tick={EIXO} tickLine={false} axisLine={false} interval={0} />
@@ -117,6 +121,7 @@ function Evolucao({ dados }: { dados: Indicadores }) {
           <Bar {...animacao} dataKey="Acumulado" fill="#2c2c2c" barSize={14} radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
+</GraficoAdiado>
       <div className="legenda">
         <span>
           <span className="ponto" style={{ color: '#c9c4b6' }} /> N1

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -30,6 +31,7 @@ import {
   ROTULO_SITUACAO,
 } from '../dados/formato';
 import { useAnimacaoDosGraficos } from '../movimento';
+import { GraficoAdiado } from '../componentes/GraficoAdiado';
 
 export const EIXO = { fontSize: 11, fill: '#6a6860' };
 export const GRADE = '#e2ddd0';
@@ -100,7 +102,8 @@ export function DistribuicaoMedias({ histograma }: { histograma: Painel['histogr
           <p className="cartao-sub">Inscrições por faixa de média final (0 a 10)</p>
         </div>
       </div>
-      <ResponsiveContainer width="100%" height={220}>
+      <GraficoAdiado altura={220}>
+<ResponsiveContainer width="100%" height="100%">
         <BarChart data={histograma} margin={{ top: 4, right: 4, bottom: 0, left: -18 }}>
           <CartesianGrid vertical={false} stroke={GRADE} strokeDasharray="3 4" />
           <XAxis dataKey="faixa" tick={EIXO} tickLine={false} axisLine={false} interval={0} />
@@ -116,18 +119,26 @@ export function DistribuicaoMedias({ histograma }: { histograma: Painel['histogr
           />
         </BarChart>
       </ResponsiveContainer>
+</GraficoAdiado>
       <p className="legenda">Abaixo de 6,00 a inscrição está em risco por média.</p>
     </section>
   );
 }
 
 export function Dispersao({ painel }: { painel: Painel }) {
-  const pontos = (s: Situacao) =>
-    painel.dispersao
-      .filter((p) => p.situacao === s)
-      .map((p) => ({ ...p, x: Number(p.frequencia), y: Number(p.media) }));
+  // Agrupado uma vez por resposta, e não a cada renderização (são milhares de pontos).
+  const porSituacao = useMemo(() => {
+    const grupos = new Map<Situacao, Array<Painel['dispersao'][number] & { x: number; y: number }>>();
+    for (const p of painel.dispersao) {
+      const lista = grupos.get(p.situacao) ?? [];
+      lista.push({ ...p, x: Number(p.frequencia), y: Number(p.media) });
+      grupos.set(p.situacao, lista);
+    }
+    return grupos;
+  }, [painel.dispersao]);
+  const pontos = (s: Situacao) => porSituacao.get(s) ?? [];
   const pearson = numero(painel.correlacao_frequencia_media);
-  const animacao = useAnimacaoDosGraficos();
+  const animacao = useAnimacaoDosGraficos(painel.dispersao.length);
 
   return (
     <section className="cartao">
@@ -137,7 +148,8 @@ export function Dispersao({ painel }: { painel: Painel }) {
           <p className="cartao-sub">Cada ponto é uma inscrição (aluno em uma disciplina)</p>
         </div>
       </div>
-      <ResponsiveContainer width="100%" height={220}>
+      <GraficoAdiado altura={220}>
+<ResponsiveContainer width="100%" height="100%">
         <ScatterChart margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
           <CartesianGrid stroke={GRADE} strokeDasharray="3 4" />
           <XAxis
@@ -176,6 +188,7 @@ export function Dispersao({ painel }: { painel: Painel }) {
           ))}
         </ScatterChart>
       </ResponsiveContainer>
+</GraficoAdiado>
       <p className="legenda">
         Linhas tracejadas: 75% e 6,00.
         {pearson !== null && ` Correlação de Pearson r = ${formatarNota(pearson)} (associação, não causa).`}
@@ -244,7 +257,7 @@ function AlunosPrioritarios({ painel }: { painel: Painel }) {
 
 function SituacaoAcademica({ painel }: { painel: Painel }) {
   const total = painel.total_alunos || 1;
-  const animacao = useAnimacaoDosGraficos();
+  const animacao = useAnimacaoDosGraficos(painel.situacao_por_oferta.length * SITUACOES_DO_GRAFICO.length);
   const corEscura: Record<Situacao, string> = {
     sem_risco: '#5f7a45',
     atencao: '#b88a1c',
@@ -266,7 +279,8 @@ function SituacaoAcademica({ painel }: { painel: Painel }) {
             <p className="cartao-sub">Quantidade de inscrições em cada situação</p>
           </div>
         </div>
-        <ResponsiveContainer width="100%" height={200}>
+        <GraficoAdiado altura={200}>
+<ResponsiveContainer width="100%" height="100%">
           <BarChart data={painel.situacao_por_oferta} margin={{ top: 4, right: 4, bottom: 0, left: -24 }} barGap={3}>
             <CartesianGrid vertical={false} stroke={GRADE} strokeDasharray="3 4" />
             <XAxis dataKey="oferta" tick={EIXO} tickLine={false} axisLine={false} interval={0} />
@@ -277,6 +291,7 @@ function SituacaoAcademica({ painel }: { painel: Painel }) {
             ))}
           </BarChart>
         </ResponsiveContainer>
+</GraficoAdiado>
         <div className="legenda">
           {SITUACOES_DO_GRAFICO.map((s) => (
             <span key={s}>

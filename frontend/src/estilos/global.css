@@ -2105,17 +2105,21 @@ p {
 
 .atualizando > :not(.barra-carga) {
   opacity: 0.55;
-  filter: saturate(0.7);
-  transition:
-    opacity var(--mov-media) var(--curva-padrao),
-    filter var(--mov-media) var(--curva-padrao);
+  transition: opacity var(--mov-media) var(--curva-padrao);
   pointer-events: none;
 }
 
 .conteudo-pronto > * {
-  transition:
-    opacity var(--mov-lenta) var(--curva-saida),
-    filter var(--mov-lenta) var(--curva-saida);
+  transition: opacity var(--mov-lenta) var(--curva-saida);
+}
+
+/* Gráfico que monta depois da entrada da tela (GraficoAdiado): chega só com opacidade. */
+.grafico-adiado.pronto {
+  animation: esmaecer var(--mov-lenta) var(--curva-saida) both;
+}
+
+@keyframes esmaecer {
+  from { opacity: 0; }
 }
 
 .barra-carga {
