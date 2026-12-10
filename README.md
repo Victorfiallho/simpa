@@ -84,6 +84,20 @@ O seed pode ser rodado mais de uma vez: se os dados já existirem, ele não faz 
 docker compose exec analitico python -m app.comandos.recalcular
 ```
 
+### Usar o dataset do professor (em vez do seed)
+
+O professor disponibilizou no AVA um dataset **sintético** de um curso de Engenharia de Software: 120 alunos, 8 períodos, 40 disciplinas ofertadas em 8 semestres (2023.1 a 2026.2) e 2.949 registros com N1, N2 e frequência. Os CSVs não ficam no repositório. Para carregar, num banco **sem** o seed:
+
+```bash
+docker compose down -v            # APAGA os dados atuais (bancos, filas e chaves)
+docker compose up -d
+docker compose cp "caminho/para/CSV Normalizado" academico:/tmp/dataset
+docker compose exec academico python -m app.comandos.importar_dataset /tmp/dataset   # ~8 min
+docker compose exec analitico python -m app.comandos.recalcular                       # ~15 s
+```
+
+O importador entra pela API (as mesmas validações do sistema), cria um professor por docente (`docente.<nome>@simpa.dev`, com a senha `DEMO_SENHA`), uma turma por semestre e período (`ES-2026.2-P5`), uma disciplina por oferta, e converte as notas de 0–100 para 0–10. Semestres passados ficam encerrados; **filtre o painel por 2026.2** para ver o semestre atual. Os dados socioeconômicos e de evasão do dataset ainda não entram no SIMPA (melhoria futura).
+
 ### Usuários de demonstração
 
 Em desenvolvimento, o auth cria um usuário de cada perfil (D03), todos com a senha `DEMO_SENHA` do `.env`:
