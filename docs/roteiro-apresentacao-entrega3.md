@@ -39,16 +39,16 @@ Cada bloco termina com uma frase de passagem que chama o próximo pelo nome (est
 2. **Victor — Arquitetura.** Três serviços (auth, acadêmico, analítico), cada um com o próprio banco, atrás de um gateway nginx. A nota e o evento são gravados juntos (outbox); o despachante publica no RabbitMQ e o worker recalcula o risco. Camadas api → services → repositories → models; padrões Repository, Outbox, consumidor idempotente e `Decimal`.
 3. **Breno — Segurança.** JWT RS256 assinado só pelo auth; bcrypt; login inválido com 401 genérico; cada perfil vê só o que é dele. Entradas: SQL Injection testado, XSS recusado, parâmetro repetido → 400. Dados: CPF e e-mail mascarados; só dados sintéticos. Contar o vazamento entre professores que um teste encontrou.
 4. **Samuel — Logs.** X-Request-ID gerado no gateway; logs JSON; LogRequisicao gravada pelo auth e consultada na tela de Auditoria (mostrar o `POST /login` 401). Nunca registra senha, token ou CPF completo. Filas monitoradas com Prometheus e Grafana.
-5. **Mario Jorge — Análises.** Cada indicador responde a uma pergunta. Quatro situações: Em risco, Atenção, Indeterminado e Sem risco, sempre com justificativa escrita. No painel: 10 de 36 alunos em risco, por causa das notas e não das faltas.
-6. **Fernando — Predição.** Regressão linear múltipla com β = (XᵀX)⁻¹Xᵀy (Álgebra Linear). Validação deixando cada inscrição de fora: R² 0,71, erro médio 0,77, 94% de acerto. Limites: associação, não causa; amostra pequena e sintética. Recomendações por critério; quem decide é a coordenação.
+5. **Mario Jorge — Análises.** Cada indicador responde a uma pergunta. Quatro situações: Em risco, Atenção, Indeterminado e Sem risco, sempre com justificativa escrita. No painel, com o dataset do professor filtrado em 2026.2: 66 de 120 alunos em risco (55%), por causa das notas e não das faltas.
+6. **Fernando — Predição.** Regressão linear múltipla com β = (XᵀX)⁻¹Xᵀy (Álgebra Linear). Com o dataset do professor (331 inscrições de 2026.2), validação deixando cada inscrição de fora: R² 0,49, erro médio 1,08, 89% de acerto; 154 inscrições projetadas em risco. Limites: associação, não causa. Recomendações por critério; quem decide é a coordenação.
 7. **Felipe — Qualidade.** Mais de 500 testes; cobertura auth 90%, acadêmico 87%, analítico 95%; CI recusa o envio abaixo de 80%. Testes entre serviços derrubam o RabbitMQ e o worker de propósito.
 8. **Wellington — Grupo e desafios.** Divisão por frente, PRs revisados, decisões D01–D21 registradas. Desafios: monolito → serviços, eventos perdidos → outbox, vazamento entre professores → teste de regressão, fronteira de 6,00 → `Decimal`.
-9. **Rafael — Fechamento.** Aprendizados e melhorias: prever evasão com o dataset do professor, nuvem com HTTPS, backup agendado, cache nas rotas agregadas.
+9. **Rafael — Fechamento.** Aprendizados e melhorias: usar os dados socioeconômicos e as evasões do dataset do professor para prever evasão, nuvem com HTTPS, backup agendado e um resumo por inscrição se a escala crescer.
 
 ## Demonstração ao vivo (2 min)
 
 1. Login como `coordenacao@simpa.dev`; antes, uma senha errada para mostrar a mensagem genérica.
-2. Visão geral: ler uma frase do cartão "O que os dados mostram" e trocar a turma no topo.
+2. Visão geral: escolher 2026.2 no filtro de período, ler uma frase do cartão "O que os dados mostram" e trocar a turma no topo.
 3. Escolher um aluno Sem risco, lançar no Swagger do acadêmico uma nota `0.00` com peso `10` na inscrição dele, recarregar e mostrar Em risco, a justificativa e a linha nova no histórico.
 4. Análises → Predição; gaveta do aluno → recomendações.
 5. Auditoria: a requisição recém-feita aparece com usuário, rota e status.
@@ -57,7 +57,7 @@ Se o tempo apertar, pule o passo 2: o slide 9 já mostra o painel.
 
 ## Antes da apresentação
 
-- [ ] Docker Desktop aberto e o sistema no ar: `docker compose up -d` e, se o banco estiver vazio, `docker compose exec academico python -m app.comandos.seed`.
+- [ ] Docker Desktop aberto e o sistema no ar **com o dataset do professor importado** (README, seção "Usar o dataset do professor": `importar_dataset` e `recalcular`), para os números baterem com os slides 9 a 11.
 - [ ] **Cuidado com `docker compose down -v`:** ele apaga bancos, filas e chaves. Use só se quiser começar do zero de propósito.
 - [ ] Abas abertas: o sistema (já logado), o Swagger do acadêmico com o token no Authorize e os slides.
 - [ ] `inscricao_id` do aluno da demonstração anotado.
@@ -75,9 +75,9 @@ Se o tempo apertar, pule o passo 2: o slide 9 já mostra o painel.
 | O que fica no log? | Samuel | Usuário, rota, método, status, IP e tempo. Nunca senha, token ou CPF completo. |
 | Por que Decimal e não float? | Mario Jorge | Para o valor exibido ser exatamente o usado na decisão na fronteira de 6,00. |
 | Por que variância amostral só na N1? | Mario Jorge | A N1 é um recorte do semestre (amostra); o semestre completo da turma é o universo. |
-| A predição é confiável? | Fernando | É apoio: 94% de acerto deixando cada caso de fora, mas com amostra pequena e sintética. A regra oficial continua sendo o RF07. |
-| Por que a frequência quase não pesa? | Fernando | Nestes dados a frequência é alta para quase todos; com pouca variação, ela explica pouco. |
+| A predição é confiável? | Fernando | É apoio: 89% de acerto na situação final deixando cada caso de fora, com R² 0,49 (a N1 explica metade da N2). A regra oficial continua sendo o RF07. |
+| Por que a frequência quase não pesa? | Fernando | Cada 10 pontos de frequência valem só +0,13 na N2: a nota da N1 já carrega quase toda a informação. |
 | O Copiloto é IA generativa? | Fernando | Não. Responde por regras, com os mesmos números do painel. |
 | Onde estão os testes? | Felipe | Em `services/*/tests` e `tests/`, rodando no GitHub Actions a cada envio. |
-| Os dados são reais? | Rafael | Não. São sintéticos, por causa da LGPD. |
-| Por que não usaram o dataset do professor? | Rafael | O SIMPA prevê baixo desempenho com notas e frequência; usar o dataset para prever evasão é a próxima evolução. |
+| Os dados são reais? | Rafael | Não. É o dataset sintético do professor (120 alunos, 2.949 registros), importado pela API; nenhum registro é de pessoa real. |
+| Por que 55% em risco é tanto? | Mario Jorge | Basta uma disciplina com média abaixo de 6,00 ou frequência abaixo de 75%. O SIMPA avisa cedo, na N1; o próprio dataset tem 15% de reprovações por nota nos semestres fechados. |
