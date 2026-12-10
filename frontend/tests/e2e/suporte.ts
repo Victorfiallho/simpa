@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 export const BASE_URL = process.env.SIMPA_BASE_URL ?? 'http://127.0.0.1:18080';
@@ -233,4 +233,14 @@ export async function iniciarSessao(page: Page, email: string): Promise<void> {
 
 export function menu(page: Page) {
   return page.getByRole('navigation', { name: 'Menu principal' });
+}
+
+
+/**
+ * Escolhe uma opção na Seleção do SIMPA (o combobox próprio que substitui o <select> nativo):
+ * abre a lista e clica na opção pelo rótulo.
+ */
+export async function escolher(combobox: Locator, rotulo: string | RegExp): Promise<void> {
+  await combobox.click();
+  await combobox.page().getByRole('option', { name: rotulo, exact: typeof rotulo === 'string' }).click();
 }

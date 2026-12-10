@@ -1901,6 +1901,267 @@ p {
   animation: revelar 1.8s var(--curva-saida) both 250ms;
 }
 
+/* ---------- Seleção (substitui o <select> nativo) ---------- */
+
+.selecao {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition:
+    background-color var(--mov-rapida) var(--curva-padrao),
+    border-color var(--mov-rapida) var(--curva-padrao),
+    box-shadow var(--mov-rapida) var(--curva-padrao),
+    transform var(--mov-rapida) var(--curva-padrao);
+}
+
+.selecao:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.selecao-texto {
+  overflow: hidden;
+  flex: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.selecao-seta {
+  flex: none;
+  opacity: 0.7;
+  transition: transform var(--mov-media) var(--curva-saida);
+}
+
+.selecao.aberta .selecao-seta {
+  transform: rotate(180deg);
+}
+
+.selecao:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+/* Pílula escura do cabeçalho */
+.selecao-filtro {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid #3d3d3a;
+  border-radius: 999px;
+  background: var(--moldura-2);
+  color: #e9e6dd;
+  font-size: 13px;
+}
+
+.selecao-filtro:hover,
+.selecao-filtro.aberta {
+  border-color: #57564f;
+  background: #3a3a37;
+}
+
+.selecao-filtro:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(185 188 248 / 0.35);
+}
+
+/* Campo claro dos formulários e das barras de ferramentas */
+.selecao-campo {
+  width: 100%;
+  min-width: 180px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.campo-linha .selecao-campo,
+.tabela .selecao-campo {
+  width: auto;
+  height: 38px;
+}
+
+.selecao-campo.vazia .selecao-texto {
+  color: var(--texto-3);
+}
+
+.selecao-campo:hover {
+  border-color: #cfc8b7;
+}
+
+.selecao-campo:focus-visible,
+.selecao-campo.aberta {
+  outline: none;
+  border-color: var(--texto-3);
+  box-shadow: 0 0 0 3px rgb(122 128 240 / 0.18);
+}
+
+.selecao-validacao {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A lista que abre */
+.selecao-lista {
+  position: fixed;
+  z-index: 1000;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 14px;
+  font-size: 13px;
+  overscroll-behavior: contain;
+}
+
+.selecao-lista {
+  scrollbar-width: thin;
+}
+
+.selecao-lista-filtro {
+  scrollbar-color: #57564f transparent;
+  border: 1px solid #3d3d3a;
+  background: #2a2a28;
+  color: #e9e6dd;
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.55);
+}
+
+.selecao-lista-campo {
+  scrollbar-color: #cfc8b7 transparent;
+  border: 1px solid var(--borda);
+  background: #fff;
+  color: var(--texto);
+  box-shadow: 0 18px 40px -14px rgb(29 29 27 / 0.28);
+}
+
+.selecao-opcao {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.selecao-destaque {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.selecao-lista-filtro .selecao-destaque {
+  background: rgb(242 239 231 / 0.09);
+}
+
+.selecao-lista-campo .selecao-destaque {
+  background: var(--cartao-2);
+}
+
+/* Sem animação (movimento reduzido), o destaque vira só um fundo. */
+@media (prefers-reduced-motion: reduce) {
+  .selecao-lista-filtro .selecao-opcao.ativa { background: rgb(242 239 231 / 0.09); }
+  .selecao-lista-campo .selecao-opcao.ativa { background: var(--cartao-2); }
+}
+
+.selecao-rotulo,
+.selecao-check {
+  position: relative;
+}
+
+.selecao-rotulo {
+  flex: 1;
+}
+
+.selecao-opcao.marcada .selecao-rotulo {
+  font-weight: 600;
+}
+
+.selecao-lista-filtro .selecao-check {
+  color: var(--azul-claro);
+}
+
+.selecao-lista-campo .selecao-check {
+  color: var(--azul-escuro);
+}
+
+/* ---------- Dados sendo recalculados (troca de filtro) ---------- */
+
+.atualizando,
+.conteudo-pronto {
+  /* Não cria caixa: o conteúdo continua no layout (grid/flex) de quem chamou. */
+  display: contents;
+}
+
+.atualizando > :not(.barra-carga) {
+  opacity: 0.55;
+  filter: saturate(0.7);
+  transition:
+    opacity var(--mov-media) var(--curva-padrao),
+    filter var(--mov-media) var(--curva-padrao);
+  pointer-events: none;
+}
+
+.conteudo-pronto > * {
+  transition:
+    opacity var(--mov-lenta) var(--curva-saida),
+    filter var(--mov-lenta) var(--curva-saida);
+}
+
+.barra-carga {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 3px;
+  margin-bottom: -3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(122 128 240 / 0.15);
+}
+
+.barra-carga::after {
+  content: "";
+  display: block;
+  width: 35%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--azul);
+  animation: correr 1.1s var(--curva-padrao) infinite;
+}
+
+@keyframes correr {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+
+/* ---------- Cartões que reagem ao ponteiro ---------- */
+
+.bloco,
+.kpi {
+  transition:
+    transform var(--mov-media) var(--curva-saida),
+    box-shadow var(--mov-media) var(--curva-saida);
+}
+
+.bloco:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -16px rgb(29 29 27 / 0.35);
+}
+
+.tabela tbody tr:hover {
+  background: rgb(235 231 220 / 0.6);
+}
+
 /* ---------- Menos movimento ---------- */
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { baixar } from '../api/cliente';
 import type { Painel, Situacao } from '../api/tipos';
 import { ORDEM_SITUACAO, ROTULO_SITUACAO } from '../dados/formato';
+import { Selecao } from '../componentes/Selecao';
 
 type Formato = 'csv' | 'xlsx' | 'pdf';
 
@@ -59,14 +60,12 @@ export function Relatorios({ painel, turmaId, periodo }: Props) {
         <div className="ferramentas">
           <label className="campo campo-linha">
             Situação
-            <select value={situacao} onChange={(e) => setSituacao(e.target.value as Situacao | '')}>
-              <option value="">Todas</option>
-              {ORDEM_SITUACAO.map((s) => (
-                <option key={s} value={s}>
-                  {ROTULO_SITUACAO[s]}
-                </option>
-              ))}
-            </select>
+            <Selecao
+              valor={situacao}
+              vazio="Todas"
+              opcoes={ORDEM_SITUACAO.map((s) => ({ valor: s, rotulo: ROTULO_SITUACAO[s] }))}
+              aoMudar={(v) => setSituacao(v as Situacao | '')}
+            />
           </label>
           <p className="cartao-sub num">{quantidade} inscrições entram no relatório</p>
         </div>

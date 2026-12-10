@@ -17,6 +17,7 @@ import { useDados } from '../api/useDados';
 import { useGavetaAnimada } from '../movimento';
 import { Conteudo } from '../componentes/Conteudo';
 import { LegendaObrigatorios, Rotulo } from '../componentes/Obrigatorio';
+import { Selecao } from '../componentes/Selecao';
 
 const ROTULO_TIPO: Record<TipoAlerta, string> = {
   queda: 'Quebra de padrão',
@@ -131,14 +132,12 @@ export function Alertas({ turmaId, periodo }: { turmaId: number | null; periodo:
                 </div>
                 <label className="campo campo-linha">
                   Situação
-                  <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoAtendimento | '')}>
-                    <option value="">Todas</option>
-                    {(Object.keys(ROTULO_ESTADO) as EstadoAtendimento[]).map((e) => (
-                      <option key={e} value={e}>
-                        {ROTULO_ESTADO[e]}
-                      </option>
-                    ))}
-                  </select>
+                  <Selecao
+                    valor={estado}
+                    vazio="Todas"
+                    opcoes={(Object.keys(ROTULO_ESTADO) as EstadoAtendimento[]).map((e) => ({ valor: e, rotulo: ROTULO_ESTADO[e] }))}
+                    aoMudar={(v) => setEstado(v as EstadoAtendimento | '')}
+                  />
                 </label>
                 <label className="campo campo-linha">
                   <input type="checkbox" checked={apenasAltos} onChange={(e) => setApenasAltos(e.target.checked)} />
@@ -191,17 +190,12 @@ export function Alertas({ turmaId, periodo }: { turmaId: number | null; periodo:
                             <Gravidade nivel={a.nivel} />
                           </td>
                           <td>
-                            <select
-                              value={a.estado}
-                              aria-label={`Atendimento de ${a.aluno_nome}`}
-                              onChange={(e) => mudarEstado(a, e.target.value as EstadoAtendimento)}
-                            >
-                              {(Object.keys(ROTULO_ESTADO) as EstadoAtendimento[]).map((e) => (
-                                <option key={e} value={e}>
-                                  {ROTULO_ESTADO[e]}
-                                </option>
-                              ))}
-                            </select>
+                            <Selecao
+                              valor={a.estado}
+                              rotuloAcessivel={`Atendimento de ${a.aluno_nome}`}
+                              opcoes={(Object.keys(ROTULO_ESTADO) as EstadoAtendimento[]).map((e) => ({ valor: e, rotulo: ROTULO_ESTADO[e] }))}
+                              aoMudar={(v) => mudarEstado(a, v as EstadoAtendimento)}
+                            />
                             <br />
                             <small className="cartao-sub">{a.ultimo_contato}</small>
                           </td>
@@ -304,13 +298,11 @@ function FormularioAcompanhamento({
           <LegendaObrigatorios />
           <label className="campo">
             Ação realizada
-            <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoAcompanhamento)}>
-              {(Object.keys(ROTULO_ACOMPANHAMENTO) as TipoAcompanhamento[]).map((t) => (
-                <option key={t} value={t}>
-                  {ROTULO_ACOMPANHAMENTO[t]}
-                </option>
-              ))}
-            </select>
+            <Selecao
+              valor={tipo}
+              opcoes={(Object.keys(ROTULO_ACOMPANHAMENTO) as TipoAcompanhamento[]).map((t) => ({ valor: t, rotulo: ROTULO_ACOMPANHAMENTO[t] }))}
+              aoMudar={(v) => setTipo(v as TipoAcompanhamento)}
+            />
           </label>
           <label className="campo">
             <Rotulo texto="Data" obrigatorio />

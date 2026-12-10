@@ -8,6 +8,7 @@ import { useDados } from '../api/useDados';
 import { Conteudo } from '../componentes/Conteudo';
 import { Gaveta } from '../componentes/Gaveta';
 import { LegendaObrigatorios, Rotulo } from '../componentes/Obrigatorio';
+import { Selecao } from '../componentes/Selecao';
 import { useSessao } from '../sessao';
 
 const LIMITE = 25;
@@ -56,20 +57,15 @@ export function Usuarios() {
       <div className="ferramentas">
         <label className="campo campo-linha">
           Perfil
-          <select
-            value={role}
-            onChange={(e) => {
-              setRole(e.target.value);
+          <Selecao
+            valor={role}
+            vazio="Todos"
+            opcoes={Object.entries(PERFIS).map(([valor, rotulo]) => ({ valor, rotulo }))}
+            aoMudar={(v) => {
+              setRole(v);
               setPagina(1);
             }}
-          >
-            <option value="">Todos</option>
-            {Object.entries(PERFIS).map(([valor, rotulo]) => (
-              <option key={valor} value={valor}>
-                {rotulo}
-              </option>
-            ))}
-          </select>
+          />
         </label>
         <button type="button" className="botao-primario botao-novo" onClick={() => setFormulario({ tipo: 'novo' })}>
           <Plus size={16} aria-hidden="true" /> Novo usuário
@@ -251,13 +247,12 @@ function FormularioNovo({ aoFechar, aoSalvar }: PropsFormulario) {
         </label>
         <label className="campo">
           <Rotulo texto="Perfil" obrigatorio />
-          <select value={valores.role} required onChange={mudar('role')}>
-            {Object.entries(PERFIS).map(([valor, rotulo]) => (
-              <option key={valor} value={valor}>
-                {rotulo}
-              </option>
-            ))}
-          </select>
+          <Selecao
+            valor={valores.role}
+            obrigatorio
+            opcoes={Object.entries(PERFIS).map(([valor, rotulo]) => ({ valor, rotulo }))}
+            aoMudar={(v) => setValores({ ...valores, role: v })}
+          />
         </label>
         {valores.role === 'aluno' && (
           <label className="campo">
@@ -302,21 +297,24 @@ function FormularioEdicao({ usuario, aoFechar, aoSalvar }: PropsFormulario & { u
         </label>
         <label className="campo">
           Perfil
-          <select value={role} disabled={usuario.role === 'aluno'} onChange={(e) => setRole(e.target.value as Role)}>
-            {(usuario.role === 'aluno' ? (['aluno'] as Role[]) : (['admin', 'coordenador', 'professor'] as Role[])).map((r) => (
-              <option key={r} value={r}>
-                {PERFIS[r]}
-              </option>
-            ))}
-          </select>
+          <Selecao
+            valor={role}
+            desabilitado={usuario.role === 'aluno'}
+            opcoes={(usuario.role === 'aluno' ? (['aluno'] as Role[]) : (['admin', 'coordenador', 'professor'] as Role[])).map((r) => ({ valor: r, rotulo: PERFIS[r] }))}
+            aoMudar={(v) => setRole(v as Role)}
+          />
           {usuario.role === 'aluno' && <small className="cartao-sub">O perfil de aluno não muda: ele depende do cadastro acadêmico.</small>}
         </label>
         <label className="campo">
           Situação
-          <select value={ativo ? 'ativo' : 'inativo'} onChange={(e) => setAtivo(e.target.value === 'ativo')}>
-            <option value="ativo">Ativo</option>
-            <option value="inativo">Inativo (não consegue entrar)</option>
-          </select>
+          <Selecao
+            valor={ativo ? 'ativo' : 'inativo'}
+            opcoes={[
+              { valor: 'ativo', rotulo: 'Ativo' },
+              { valor: 'inativo', rotulo: 'Inativo (não consegue entrar)' },
+            ]}
+            aoMudar={(v) => setAtivo(v === 'ativo')}
+          />
         </label>
         <Erro erro={erro} />
         <button type="submit" className="botao-primario" disabled={enviando}>

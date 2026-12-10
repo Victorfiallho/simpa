@@ -37,7 +37,7 @@ async function turmaComDoisAlunos() {
 }
 
 async function filtrarTurma(page: Page, nome: string): Promise<void> {
-  await page.getByRole('combobox', { name: 'Turma', exact: true }).selectOption({ label: nome });
+  await escolher(page.getByRole('combobox', { name: 'Turma', exact: true }), nome);
 }
 
 /** O cartão (a caixa do gráfico) cujo título é `titulo`. */

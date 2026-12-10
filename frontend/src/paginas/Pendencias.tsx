@@ -6,6 +6,7 @@ import type { EstadoApoio, Resposta, SolicitacaoDaCoordenacao } from '../api/tip
 import { useDados } from '../api/useDados';
 import { Conteudo } from '../componentes/Conteudo';
 import { formatarDataHora } from '../dados/formato';
+import { Selecao } from '../componentes/Selecao';
 
 export const ROTULO_APOIO: Record<EstadoApoio, string> = {
   recebida: 'Recebida',
@@ -93,17 +94,12 @@ export function Pendencias() {
                       </td>
                       <td>{formatarDataHora(p.criada_em)}</td>
                       <td>
-                        <select
-                          value={p.estado}
-                          aria-label={`Situação do pedido de ${p.aluno_nome ?? p.aluno_id}`}
-                          onChange={(e) => mudar(p.id, e.target.value as EstadoApoio)}
-                        >
-                          {ESTADOS.map((e) => (
-                            <option key={e} value={e}>
-                              {ROTULO_APOIO[e]}
-                            </option>
-                          ))}
-                        </select>
+                        <Selecao
+                          valor={p.estado}
+                          rotuloAcessivel={`Situação do pedido de ${p.aluno_nome ?? p.aluno_id}`}
+                          opcoes={ESTADOS.map((e) => ({ valor: e, rotulo: ROTULO_APOIO[e] }))}
+                          aoMudar={(v) => mudar(p.id, v as EstadoApoio)}
+                        />
                       </td>
                     </tr>
                   ))}

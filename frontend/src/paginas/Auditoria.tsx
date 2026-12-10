@@ -6,6 +6,7 @@ import type { RegistroAuditoria, RespostaPaginada } from '../api/tipos';
 import { useDados } from '../api/useDados';
 import { Conteudo } from '../componentes/Conteudo';
 import { formatarDataHora } from '../dados/formato';
+import { Selecao } from '../componentes/Selecao';
 
 const LIMITE = 25;
 const CLASSES = [
@@ -73,22 +74,16 @@ export function Auditoria() {
         </label>
         <label className="campo campo-linha">
           Status
-          <select value={classe} onChange={(e) => filtrar(() => setClasse(e.target.value))}>
-            {CLASSES.map((c) => (
-              <option key={c.valor} value={c.valor}>
-                {c.rotulo}
-              </option>
-            ))}
-          </select>
+          <Selecao valor={classe} opcoes={CLASSES} aoMudar={(v) => filtrar(() => setClasse(v))} />
         </label>
         <label className="campo campo-linha">
           Método
-          <select value={metodo} onChange={(e) => filtrar(() => setMetodo(e.target.value))}>
-            <option value="">Todos</option>
-            {['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => (
-              <option key={m}>{m}</option>
-            ))}
-          </select>
+          <Selecao
+            valor={metodo}
+            vazio="Todos"
+            opcoes={['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => ({ valor: m, rotulo: m }))}
+            aoMudar={(v) => filtrar(() => setMetodo(v))}
+          />
         </label>
       </div>
 

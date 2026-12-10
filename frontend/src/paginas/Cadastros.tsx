@@ -16,6 +16,7 @@ import { useNomesDeTurma } from '../api/useNomesDeTurma';
 import { Conteudo } from '../componentes/Conteudo';
 import { Gaveta } from '../componentes/Gaveta';
 import { LegendaObrigatorios, Rotulo } from '../componentes/Obrigatorio';
+import { Selecao } from '../componentes/Selecao';
 
 // Cadastros do acadêmico (RF01, RF02) para admin e coordenação (D03). O professor não vê esta tela.
 
@@ -429,14 +430,12 @@ function PainelEntidade<T extends { id: number; status: string }>({
         )}
         <label className="campo-linha">
           Situação
-          <select value={status} onChange={(e) => filtrar(() => setStatus(e.target.value))}>
-            <option value="">Todas</option>
-            {entidade.statusDisponiveis.map((s) => (
-              <option key={s} value={s}>
-                {rotuloStatus(s)}
-              </option>
-            ))}
-          </select>
+          <Selecao
+            valor={status}
+            vazio="Todas"
+            opcoes={entidade.statusDisponiveis.map((s) => ({ valor: s, rotulo: rotuloStatus(s) }))}
+            aoMudar={(v) => filtrar(() => setStatus(v))}
+          />
         </label>
         <button type="button" className="botao-primario botao-novo" onClick={() => setFormulario({ linha: null })}>
           <Plus size={16} aria-hidden="true" /> {novo(entidade)} {entidade.singular}
@@ -623,18 +622,13 @@ function FormularioEntidade<T extends { id: number; status: string }>({
           <label className="campo" key={c.chave}>
             <Rotulo texto={c.rotulo} obrigatorio={c.obrigatorio} />
             {c.tipo === 'opcoes' ? (
-              <select
-                value={valores[c.chave]}
-                required={c.obrigatorio}
-                onChange={(e) => setValores({ ...valores, [c.chave]: e.target.value })}
-              >
-                <option value="">Selecione…</option>
-                {opcoesDoCampo(c, valores[c.chave]).map((o) => (
-                  <option key={o.valor} value={o.valor}>
-                    {o.rotulo}
-                  </option>
-                ))}
-              </select>
+              <Selecao
+                valor={valores[c.chave]}
+                obrigatorio={c.obrigatorio}
+                vazio="Selecione…"
+                opcoes={opcoesDoCampo(c, valores[c.chave]).map((o) => ({ valor: String(o.valor), rotulo: o.rotulo }))}
+                aoMudar={(v) => setValores({ ...valores, [c.chave]: v })}
+              />
             ) : (
               <input
                 type={c.tipo === 'texto' ? 'text' : c.tipo === 'numero' ? 'number' : c.tipo}
@@ -651,13 +645,11 @@ function FormularioEntidade<T extends { id: number; status: string }>({
         {editando && (
           <label className="campo">
             Situação
-            <select value={situacao} onChange={(e) => setSituacao(e.target.value)}>
-              {entidade.statusDisponiveis.map((s) => (
-                <option key={s} value={s}>
-                  {rotuloStatus(s)}
-                </option>
-              ))}
-            </select>
+            <Selecao
+              valor={situacao}
+              opcoes={entidade.statusDisponiveis.map((s) => ({ valor: s, rotulo: rotuloStatus(s) }))}
+              aoMudar={setSituacao}
+            />
           </label>
         )}
         {erro && (
@@ -749,14 +741,12 @@ function PainelInscricoes({ turmas }: { turmas: TurmaCadastro[] }) {
       <div className="ferramentas">
         <label className="campo-linha">
           Disciplina
-          <select value={disciplinaId} onChange={(e) => setDisciplinaId(e.target.value)}>
-            <option value="">Selecione…</option>
-            {(disciplinas.dados?.itens ?? []).map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.nome} · {nomeTurma(d.turma_id)}
-              </option>
-            ))}
-          </select>
+          <Selecao
+            valor={disciplinaId}
+            vazio="Selecione…"
+            opcoes={(disciplinas.dados?.itens ?? []).map((d) => ({ valor: String(d.id), rotulo: `${d.nome} · ${nomeTurma(d.turma_id)}` }))}
+            aoMudar={setDisciplinaId}
+          />
         </label>
       </div>
       {disciplinas.dados && disciplinas.dados.total > disciplinas.dados.itens.length && (
@@ -818,17 +808,12 @@ function PainelInscricoes({ turmas }: { turmas: TurmaCadastro[] }) {
                             <strong>{aluno?.nome_completo ?? `Aluno ${i.aluno_id}`}</strong>
                           </td>
                           <td>
-                            <select
-                              value={i.status}
-                              aria-label={`Situação da inscrição de ${aluno?.nome_completo ?? i.aluno_id}`}
-                              onChange={(e) => mudarStatus(i, e.target.value)}
-                            >
-                              {STATUS_INSCRICAO.map((s) => (
-                                <option key={s} value={s}>
-                                  {rotuloStatus(s)}
-                                </option>
-                              ))}
-                            </select>
+                            <Selecao
+                              valor={i.status}
+                              rotuloAcessivel={`Situação da inscrição de ${aluno?.nome_completo ?? i.aluno_id}`}
+                              opcoes={STATUS_INSCRICAO.map((s) => ({ valor: s, rotulo: rotuloStatus(s) }))}
+                              aoMudar={(v) => mudarStatus(i, v)}
+                            />
                           </td>
                         </tr>
                       );

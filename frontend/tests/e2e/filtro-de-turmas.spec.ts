@@ -25,7 +25,9 @@ test('o filtro de turmas lista também as turmas além da centésima', async ({ 
   await iniciarSessao(page, 'admin@simpa.dev');
   await page.goto('/alunos');
   const seletor = page.getByRole('combobox', { name: 'Turma', exact: true });
-  await expect(seletor.locator('option', { hasText: ultimo })).toHaveCount(1);
+  await seletor.click();
+  await expect(page.getByRole('option', { name: ultimo, exact: true })).toHaveCount(1);
+  await page.keyboard.press('Escape');
   // Nenhuma turma ficou de fora: não há aviso de omissão.
   await expect(page.getByRole('status').filter({ hasText: 'não aparecem' })).toHaveCount(0);
 });
