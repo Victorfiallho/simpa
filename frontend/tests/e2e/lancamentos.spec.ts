@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-import { criarCenario, criarProfessor, entrarNaApi, iniciarSessao, menu, USUARIOS } from './suporte';
+import { criarCenario, criarProfessor, entrarNaApi, iniciarSessao, menu, USUARIOS, escolher } from './suporte';
 
 // Cenários 4 e 5: a nota salva permanece depois de recarregar; entrada inválida mostra o erro e
 // não altera o que já está gravado.
 
 async function abrirLancamentos(page: import('@playwright/test').Page, disciplina: string, turma: string) {
   await menu(page).getByRole('link', { name: 'Lançamentos' }).click();
-  await page.getByRole('combobox', { name: 'Disciplina' }).selectOption({ label: `${disciplina} · ${turma}` });
+  await escolher(page.getByRole('combobox', { name: 'Disciplina' }), `${disciplina} · ${turma}`);
 }
 
 test('nota e faltas salvas permanecem depois de recarregar a página', async ({ page }) => {

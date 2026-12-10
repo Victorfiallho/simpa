@@ -39,5 +39,13 @@ export function Conteudo<T>({
       </div>
     );
   }
-  return <>{children(estado.dados)}</>;
+  // Recarregando (por exemplo, depois de trocar o filtro): os dados antigos ficam esmaecidos,
+  // com uma barra de progresso no topo, em vez de piscar o esqueleto ou mudar sem aviso.
+  const atualizando = estado.carregando;
+  return (
+    <div className={atualizando ? 'atualizando' : 'conteudo-pronto'} aria-busy={atualizando || undefined}>
+      {atualizando && <div className="barra-carga" role="progressbar" aria-label="Atualizando os dados" />}
+      {children(estado.dados)}
+    </div>
+  );
 }

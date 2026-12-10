@@ -14,6 +14,7 @@ import type {
 import { useDados } from '../api/useDados';
 import { useNomesDeTurma } from '../api/useNomesDeTurma';
 import { Conteudo } from '../componentes/Conteudo';
+import { Selecao } from '../componentes/Selecao';
 
 // Lançamento de notas e frequência (RF03) para admin e professor. O professor só enxerga as próprias
 // disciplinas: quem recusa o resto é o backend (D03), a tela só mostra o que ele devolve.
@@ -106,14 +107,12 @@ export function Lancamentos() {
             <div className="ferramentas">
               <label className="campo-linha">
                 Disciplina
-                <select value={disciplinaId} onChange={(e) => setDisciplinaId(e.target.value)}>
-                  <option value="">Selecione…</option>
-                  {lista.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.nome} · {nomeTurma(d.turma_id)}
-                    </option>
-                  ))}
-                </select>
+                <Selecao
+                  valor={disciplinaId}
+                  vazio="Selecione…"
+                  opcoes={lista.map((d) => ({ valor: String(d.id), rotulo: `${d.nome} · ${nomeTurma(d.turma_id)}` }))}
+                  aoMudar={setDisciplinaId}
+                />
               </label>
             </div>
             {total > lista.length && (
@@ -280,13 +279,7 @@ function Planilha({ dados, aoSalvar }: { dados: Dados; aoSalvar: () => void }) {
       <div className="parametros">
         <label className="campo">
           Tipo da avaliação (novos lançamentos)
-          <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
-            {TIPOS.map(([valor, rotulo]) => (
-              <option key={valor} value={valor}>
-                {rotulo}
-              </option>
-            ))}
-          </select>
+          <Selecao valor={tipo} opcoes={TIPOS.map(([valor, rotulo]) => ({ valor, rotulo }))} aoMudar={setTipo} />
         </label>
         {PERIODOS.map((p) => (
           <label className="campo" key={`peso-${p}`}>

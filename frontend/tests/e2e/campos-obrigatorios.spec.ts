@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { criarCenario, criarProfessor, criarUsuarioAluno, entrarNaApi, iniciarSessao, menu, unico, USUARIOS } from './suporte';
+import { criarCenario, criarProfessor, criarUsuarioAluno, entrarNaApi, iniciarSessao, menu, unico, USUARIOS, escolher } from './suporte';
 
 // RNF11: a interface indica os campos obrigatórios. Em cada formulário, todo campo `required` tem o
 // asterisco no rótulo, nenhum campo opcional tem, e a legenda explica o asterisco. Enviar o
@@ -91,7 +91,7 @@ test('Inscrições: a matrícula do aluno está indicada como obrigatória', asy
 
   await iniciarSessao(page, USUARIOS.coordenacao);
   await abrirCadastros(page, 'Inscrições');
-  await page.getByRole('combobox', { name: 'Disciplina', exact: true }).selectOption({ label: `${disciplina} · ${turma.nome}` });
+  await escolher(page.getByRole('combobox', { name: 'Disciplina', exact: true }), `${disciplina} · ${turma.nome}`);
   const formulario = page.locator('form.parametros');
   const campos = await camposDo(formulario);
   expect(campos).toEqual([{ rotulo: 'Matrícula do aluno', obrigatorio: true, marcado: true }]);

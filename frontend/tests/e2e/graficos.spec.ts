@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { type Api, criarAluno, criarCenario, criarProfessor, entrarNaApi, iniciarSessao, inscrever, menu, USUARIOS } from './suporte';
+import { type Api, criarAluno, criarCenario, criarProfessor, entrarNaApi, iniciarSessao, inscrever, menu, USUARIOS, escolher } from './suporte';
 
 // RF06: os gráficos aparecem com título, eixos, legenda e texto explicativo, e mostram os dados do
 // banco. Cada teste cria uma turma só dele, com dois alunos de notas conhecidas, e filtra a tela
@@ -37,7 +37,7 @@ async function turmaComDoisAlunos() {
 }
 
 async function filtrarTurma(page: Page, nome: string): Promise<void> {
-  await page.getByRole('combobox', { name: 'Turma', exact: true }).selectOption({ label: nome });
+  await escolher(page.getByRole('combobox', { name: 'Turma', exact: true }), nome);
 }
 
 /** O cartão (a caixa do gráfico) cujo título é `titulo`. */

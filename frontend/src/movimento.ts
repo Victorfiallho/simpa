@@ -99,11 +99,18 @@ export function useNumeroAnimado(valor: number | null): number | null {
   return atual;
 }
 
+/**
+ * Acima disso o Recharts não anima item a item: ele anima cada ponto ou barra em JavaScript, a cada
+ * quadro, e com milhares de itens (a dispersão do dataset tem ~3 mil pontos) a tela engasga. Esses
+ * gráficos chegam com o esmaecimento do GraficoAdiado.
+ */
+const LIMITE_DE_ITENS_ANIMADOS = 120;
+
 /** Animação de entrada dos gráficos do Recharts, no mesmo ritmo do resto da interface. */
-export function useAnimacaoDosGraficos() {
+export function useAnimacaoDosGraficos(quantidadeDeItens = 0) {
   const reduzido = useReducedMotion();
   return {
-    isAnimationActive: !reduzido,
+    isAnimationActive: !reduzido && quantidadeDeItens <= LIMITE_DE_ITENS_ANIMADOS,
     animationDuration: 700,
     animationEasing: 'ease-out' as const,
   };

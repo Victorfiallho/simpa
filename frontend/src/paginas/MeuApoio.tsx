@@ -7,6 +7,7 @@ import { Conteudo } from '../componentes/Conteudo';
 import { LegendaObrigatorios, Rotulo } from '../componentes/Obrigatorio';
 import { formatarDataHora } from '../dados/formato';
 import { ROTULO_APOIO } from './Pendencias';
+import { Selecao } from '../componentes/Selecao';
 
 // Precisa ser igual a MOTIVOS_APOIO em services/analitico/app/models/apoio.py: o backend recusa
 // qualquer outro texto. O teste test_motivos_do_front_sao_os_do_backend (analítico) confere.
@@ -60,11 +61,7 @@ export function MeuApoio() {
           <LegendaObrigatorios />
           <label className="campo">
             Motivo
-            <select value={motivo} onChange={(e) => setMotivo(e.target.value)}>
-              {MOTIVOS.map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
+            <Selecao valor={motivo} opcoes={MOTIVOS.map((m) => ({ valor: m, rotulo: m }))} aoMudar={setMotivo} />
           </label>
           <label className="campo">
             <Rotulo texto="Conte o que está acontecendo" obrigatorio />

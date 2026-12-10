@@ -1,6 +1,7 @@
-import { CalendarDays, ChevronDown, UsersRound } from 'lucide-react';
+import { CalendarDays, UsersRound } from 'lucide-react';
 
 import type { Turma } from '../api/tipos';
+import { Selecao } from './Selecao';
 
 export interface Filtros {
   periodo: string | null;
@@ -24,40 +25,24 @@ export function Cabecalho({ titulo, turmas, turmasOmitidas = 0, filtros, aoMudar
     <header className="cabecalho">
       <h1>{titulo}</h1>
       <div className="filtros">
-        <label className="filtro">
-          <CalendarDays size={15} aria-hidden="true" />
-          <span className="sr-only">Período letivo</span>
-          <select
-            value={filtros.periodo ?? ''}
-            onChange={(e) => aoMudar({ periodo: e.target.value || null, turmaId: null })}
-          >
-            <option value="">Todos os períodos</option>
-            {periodos.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={14} className="seta" aria-hidden="true" />
-        </label>
-        <label className="filtro">
-          <UsersRound size={15} aria-hidden="true" />
-          <span className="sr-only">Turma</span>
-          <select
-            value={filtros.turmaId ?? ''}
-            onChange={(e) =>
-              aoMudar({ ...filtros, turmaId: e.target.value ? Number(e.target.value) : null })
-            }
-          >
-            <option value="">Todas as turmas</option>
-            {turmasDoPeriodo.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.nome}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={14} className="seta" aria-hidden="true" />
-        </label>
+        <Selecao
+          estilo="filtro"
+          rotuloAcessivel="Período letivo"
+          icone={<CalendarDays size={15} aria-hidden="true" />}
+          valor={filtros.periodo ?? ''}
+          vazio="Todos os períodos"
+          opcoes={periodos.map((p) => ({ valor: p, rotulo: p }))}
+          aoMudar={(v) => aoMudar({ periodo: v || null, turmaId: null })}
+        />
+        <Selecao
+          estilo="filtro"
+          rotuloAcessivel="Turma"
+          icone={<UsersRound size={15} aria-hidden="true" />}
+          valor={filtros.turmaId ? String(filtros.turmaId) : ''}
+          vazio="Todas as turmas"
+          opcoes={turmasDoPeriodo.map((t) => ({ valor: String(t.id), rotulo: t.nome }))}
+          aoMudar={(v) => aoMudar({ ...filtros, turmaId: v ? Number(v) : null })}
+        />
       </div>
       {turmasOmitidas > 0 && (
         <p role="status" className="aviso-filtro">

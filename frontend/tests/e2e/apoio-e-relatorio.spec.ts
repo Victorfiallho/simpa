@@ -8,8 +8,7 @@ import {
   entrarNaApi,
   iniciarSessao,
   menu,
-  USUARIOS,
-} from './suporte';
+  USUARIOS, escolher } from './suporte';
 
 // Cenário 7: pedido de apoio do aluno aparece para a coordenação.
 // Cenário 8: o relatório é baixado e traz os registros esperados.
@@ -23,7 +22,7 @@ test('pedido de apoio criado pelo aluno aparece para a coordenação', async ({ 
 
   await iniciarSessao(page, c.aluno.email);
   await menu(page).getByRole('link', { name: 'Pedir apoio' }).click();
-  await page.getByLabel('Motivo').selectOption('Dificuldade com o conteúdo');
+  await escolher(page.getByRole('combobox', { name: 'Motivo' }), 'Dificuldade com o conteúdo');
   await page.getByLabel('Conte o que está acontecendo').fill(texto);
   await page.getByRole('button', { name: 'Enviar pedido' }).click();
   await expect(page.getByText(texto)).toBeVisible(); // aparece em "Meus pedidos"
@@ -36,7 +35,7 @@ test('pedido de apoio criado pelo aluno aparece para a coordenação', async ({ 
   await expect(linha).toBeVisible();
   await expect(linha).toContainText(c.aluno.nome_completo);
   await expect(linha).toContainText('Dificuldade com o conteúdo');
-  await expect(linha.getByRole('combobox')).toHaveValue('recebida');
+  await expect(linha.getByRole('combobox')).toHaveText('Recebida');
   await contextoCoordenacao.close();
 });
 

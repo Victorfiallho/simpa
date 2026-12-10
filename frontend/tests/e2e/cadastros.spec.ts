@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { criarCenario, criarProfessor, entrarNaApi, iniciarSessao, menu, unico, USUARIOS } from './suporte';
+import { criarCenario, criarProfessor, entrarNaApi, iniciarSessao, menu, unico, USUARIOS, escolher } from './suporte';
 
 // Telas de Cadastros (RF01, RF02): admin e coordenação cadastram turmas, disciplinas, alunos e
 // inscrições. O professor não vê esta tela (D03).
@@ -28,7 +28,7 @@ test('a coordenação cadastra turma, disciplina, aluno e inscreve pela matrícu
   await formTurma.getByRole('textbox', { name: 'Nome da turma' }).fill(turma);
   await formTurma.getByRole('textbox', { name: 'Curso' }).fill('Inteligência Artificial');
   await formTurma.getByRole('textbox', { name: 'Período letivo' }).fill('2026.2');
-  await formTurma.getByRole('combobox', { name: 'Turno' }).selectOption('noturno');
+  await escolher(formTurma.getByRole('combobox', { name: 'Turno' }), /^noturno$/i);
   await formTurma.getByRole('button', { name: 'Cadastrar' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Turma cadastrada.' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: turma })).toBeVisible();
@@ -38,11 +38,11 @@ test('a coordenação cadastra turma, disciplina, aluno e inscreve pela matrícu
   await page.getByRole('button', { name: 'Nova disciplina' }).click();
   const formDisciplina = page.getByRole('dialog', { name: 'Nova disciplina' });
   await formDisciplina.getByRole('textbox', { name: 'Nome da disciplina' }).fill(disciplina);
-  await formDisciplina.getByRole('combobox', { name: 'Turma' }).selectOption({ label: `${turma} · 2026.2` });
+  await escolher(formDisciplina.getByRole('combobox', { name: 'Turma' }), `${turma} · 2026.2`);
   await formDisciplina.getByRole('textbox', { name: 'Período letivo' }).fill('2026.2');
   await formDisciplina.getByRole('spinbutton', { name: 'Carga horária' }).fill('60');
   // O professor é escolhido pelo nome (não mais por número de usuário).
-  await formDisciplina.getByRole('combobox', { name: 'Professor responsável' }).selectOption({ label: professor.nome });
+  await escolher(formDisciplina.getByRole('combobox', { name: 'Professor responsável' }), professor.nome);
   await formDisciplina.getByRole('button', { name: 'Cadastrar' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Disciplina cadastrada.' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: disciplina })).toContainText(professor.nome);
@@ -55,7 +55,7 @@ test('a coordenação cadastra turma, disciplina, aluno e inscreve pela matrícu
   await formAluno.getByRole('textbox', { name: 'Nome completo' }).fill(aluno);
   await formAluno.getByRole('textbox', { name: 'E-mail' }).fill(`aluno.${sufixo}@exemplo.com`);
   await formAluno.getByRole('textbox', { name: 'Curso' }).fill('Inteligência Artificial');
-  await formAluno.getByRole('combobox', { name: 'Turma' }).selectOption({ label: `${turma} · 2026.2` });
+  await escolher(formAluno.getByRole('combobox', { name: 'Turma' }), `${turma} · 2026.2`);
   await formAluno.getByRole('button', { name: 'Cadastrar' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Aluno cadastrado.' })).toBeVisible();
   await page.getByPlaceholder('Buscar por nome ou matrícula').fill(aluno);
@@ -63,7 +63,7 @@ test('a coordenação cadastra turma, disciplina, aluno e inscreve pela matrícu
 
   // Inscrição, pela matrícula
   await abrirCadastros(page, 'Inscrições');
-  await page.getByRole('combobox', { name: 'Disciplina' }).selectOption({ label: `${disciplina} · ${turma}` });
+  await escolher(page.getByRole('combobox', { name: 'Disciplina' }), `${disciplina} · ${turma}`);
   await page.getByRole('textbox', { name: 'Matrícula do aluno' }).fill(matricula);
   await page.getByRole('button', { name: 'Inscrever' }).click();
   await expect(page.getByRole('status').filter({ hasText: `${aluno} inscrito(a) em ${disciplina}` })).toBeVisible();
@@ -89,7 +89,7 @@ test('dados inválidos mostram qual campo falhou e nada é criado', async ({ pag
   await formTurma.getByRole('textbox', { name: 'Nome da turma' }).fill(nomeTurma);
   await formTurma.getByRole('textbox', { name: 'Curso' }).fill('IA');
   await formTurma.getByRole('textbox', { name: 'Período letivo' }).fill('abc');
-  await formTurma.getByRole('combobox', { name: 'Turno' }).selectOption('noturno');
+  await escolher(formTurma.getByRole('combobox', { name: 'Turno' }), /^noturno$/i);
   await formTurma.getByRole('button', { name: 'Cadastrar' }).click();
   await expect(formTurma.getByRole('alert')).toContainText('periodo_letivo');
   await formTurma.getByRole('button', { name: 'Fechar' }).click();
@@ -104,7 +104,7 @@ test('dados inválidos mostram qual campo falhou e nada é criado', async ({ pag
   await formAluno.getByRole('textbox', { name: 'Nome completo' }).fill('Duplicado');
   await formAluno.getByRole('textbox', { name: 'E-mail' }).fill(`dup.${unico()}@exemplo.com`);
   await formAluno.getByRole('textbox', { name: 'Curso' }).fill('Inteligência Artificial');
-  await formAluno.getByRole('combobox', { name: 'Turma' }).selectOption({ label: `${existente.turma.nome} · 2026.2` });
+  await escolher(formAluno.getByRole('combobox', { name: 'Turma' }), `${existente.turma.nome} · 2026.2`);
   await formAluno.getByRole('button', { name: 'Cadastrar' }).click();
   await expect(formAluno.getByRole('alert')).toContainText(`A matrícula ${existente.aluno.matricula} já está cadastrada`);
 });
@@ -171,8 +171,7 @@ test('aluno de uma turma fora das 100 mais recentes continua editável', async (
 
   const form = page.getByRole('dialog', { name: 'Editar aluno' });
   const turma = form.getByRole('combobox', { name: 'Turma' });
-  await expect(turma).toHaveValue(String(c.turma.id)); // a turma atual está na lista, mesmo fora das 100
-  await expect(turma.locator('option:checked')).toHaveText(c.turma.nome); // com o nome, não "Turma 123"
+  await expect(turma).toHaveText(c.turma.nome); // a turma atual aparece com o nome, mesmo fora das 100, e não "Turma 123"
   await form.getByRole('textbox', { name: 'Nome completo' }).fill(novoNome);
   await form.getByRole('button', { name: 'Salvar alterações' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Alterações salvas.' })).toBeVisible();
