@@ -2166,6 +2166,190 @@ p {
   background: rgb(235 231 220 / 0.6);
 }
 
+/* ---------- Área do aluno: Meu desempenho ---------- */
+
+.resumo-aluno-topo {
+  display: grid;
+  gap: 18px;
+}
+
+.resumo-aluno-topo h2 {
+  font-size: 20px;
+}
+
+.resumo-frase {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--texto-2);
+}
+
+.resumo-frase.em_risco {
+  color: var(--coral-escuro);
+  font-weight: 500;
+}
+
+.grade-disciplinas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.disciplina-aluno {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  border-top: 4px solid var(--verde);
+}
+
+.disciplina-aluno.em_risco { border-top-color: var(--coral); }
+.disciplina-aluno.atencao { border-top-color: var(--amarelo); }
+.disciplina-aluno.indeterminado { border-top-color: var(--azul); }
+
+.disciplina-aluno header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.disciplina-aluno h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.explicacao {
+  color: var(--texto-2);
+  font-size: 13px;
+}
+
+.notas-aluno {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--cartao-2);
+}
+
+.notas-aluno > div {
+  display: grid;
+  gap: 2px;
+}
+
+.notas-aluno strong {
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.aguardando {
+  color: var(--texto-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.faltas-aluno {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.faltas-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--texto-2);
+}
+
+.faltas-resta { font-weight: 600; }
+.faltas-resta.sem_risco { color: var(--verde-escuro); }
+.faltas-resta.atencao { color: var(--amarelo-escuro); }
+.faltas-resta.em_risco { color: var(--coral-escuro); }
+
+.faltas-trilho {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--cartao-2);
+}
+
+.faltas-trilho div {
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  animation: preencher 800ms var(--curva-saida) both calc(var(--partida) + 200ms);
+}
+
+.faltas-trilho.sem_risco div { background: var(--verde); }
+.faltas-trilho.atencao div { background: var(--amarelo); }
+.faltas-trilho.em_risco div { background: var(--coral); }
+
+.quanto-preciso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgb(122 128 240 / 0.12);
+  color: var(--azul-escuro);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.quanto-preciso svg { flex: none; margin-top: 2px; }
+
+.quanto-preciso.impossivel {
+  background: rgb(234 121 87 / 0.14);
+  color: var(--coral-escuro);
+}
+
+.recomendacoes-aluno {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recomendacoes-aluno li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--borda);
+  border-radius: 8px;
+  background: var(--cartao);
+  font-size: 13px;
+}
+
+.recomendacoes-aluno li span { color: var(--texto-2); }
+.recomendacoes-aluno .prioridade-alta { border-left-color: var(--coral); }
+.recomendacoes-aluno .prioridade-media { border-left-color: var(--amarelo); }
+
+.pedir-apoio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+}
+
+.concluidas summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.concluidas summary::-webkit-details-marker { display: none; }
+
+.concluidas[open] summary { margin-bottom: 12px; }
+
+.grade-disciplinas .disciplina-aluno {
+  animation: surgir var(--mov-lenta) var(--curva-saida) both;
+  animation-delay: calc(var(--ordem, 0) * var(--passo) + var(--partida) + 80ms);
+}
+
 /* ---------- Menos movimento ---------- */
 
 @media (prefers-reduced-motion: reduce) {

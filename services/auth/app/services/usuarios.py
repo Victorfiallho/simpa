@@ -60,6 +60,8 @@ def criar_usuario(
     )
     if existe is not None:
         raise Conflito("Nome de usuário ou e-mail já cadastrado.", codigo="USUARIO_DUPLICADO")
+    if aluno_id is not None and db.scalar(select(Usuario.id).where(Usuario.aluno_id == aluno_id)):
+        raise Conflito("Esse aluno já tem um login no SIMPA.", codigo="ALUNO_COM_LOGIN")
     usuario = Usuario(
         nome_usuario=nome_usuario,
         email=email.lower(),

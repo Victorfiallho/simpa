@@ -206,3 +206,25 @@ def test_rota_de_historico(cliente, sessao):
     assert len(linhas) == 1
     assert linhas[0]["status"] == "em_risco"
     assert linhas[0]["media_final"] == "4.60"
+
+
+def test_disciplina_concluida_nao_gera_recomendacao_e_vem_marcada():
+    """Reprovação de semestre passado fica no histórico, mas não pede ação agora."""
+    from app.services.painel import montar_painel
+
+    ruim = [("N1", "3.00", "4"), ("N2", "4.00", "6")]
+    painel = montar_painel(
+        [
+            inscricao(10, 9, "Davi Melo", "EST", ruim, status="concluida"),
+            inscricao(11, 9, "Davi Melo", "POO", ruim, status="concluida"),
+            inscricao(12, 9, "Davi Melo", "ALG", BOM),
+        ]
+    )
+
+    aluno = painel.alunos[0]
+    por_id = {i.inscricao_id: i for i in aluno.inscricoes}
+    assert por_id[10].inscricao_status == "concluida"
+    assert por_id[12].inscricao_status == "ativa"
+    assert por_id[12].periodo_letivo == "2026.2"
+    assert por_id[10].situacao == "em_risco"  # o histórico continua mostrando a média baixa
+    assert aluno.recomendacoes == []  # nada de monitoria nem de "risco em várias disciplinas"
