@@ -168,11 +168,18 @@ def _alunos(
                         situacao=c.classificacao.situacao,
                         criterios=list(c.classificacao.criterios),
                         justificativa=c.classificacao.justificativa,
+                        inscricao_status=c.inscricao.status,
+                        periodo_letivo=c.inscricao.disciplina.periodo_letivo,
                     )
                     for c in lista
                 ],
+                # Só o que ainda está em curso pede ação: uma reprovação de semestre passado não
+                # vira "monitoria" nem conta para "risco em várias disciplinas ao mesmo tempo".
                 recomendacoes=[
-                    RecomendacaoSaida.model_validate(r) for r in recomendar(lista, projecoes or {})
+                    RecomendacaoSaida.model_validate(r)
+                    for r in recomendar(
+                        [c for c in lista if c.inscricao.status == "ativa"], projecoes or {}
+                    )
                 ],
             )
         )

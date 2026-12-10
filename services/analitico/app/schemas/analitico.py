@@ -25,6 +25,10 @@ class InscricaoPainel(BaseModel):
     situacao: str
     criterios: list[str]
     justificativa: str
+    # Situação da inscrição no acadêmico (ativa = em curso; concluida, trancada…) e o semestre:
+    # separam as disciplinas em andamento do histórico.
+    inscricao_status: str = "ativa"
+    periodo_letivo: str = ""
 
 
 class AchadoSaida(BaseModel):

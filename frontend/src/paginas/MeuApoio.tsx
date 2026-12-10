@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import { api } from '../api/cliente';
 import type { Resposta, Solicitacao } from '../api/tipos';
@@ -25,8 +26,15 @@ export function MeuApoio() {
     () => api<Resposta<Solicitacao[]>>('/analitico/meu/apoio').then((r) => r.dados),
     [],
   );
-  const [motivo, setMotivo] = useState(MOTIVOS[0]);
-  const [texto, setTexto] = useState('');
+  // Vindo do cartão de uma disciplina em Meu desempenho: disciplina e motivo já preenchidos.
+  const [busca] = useSearchParams();
+  const disciplinaId = Number(busca.get('disciplina')) || null;
+  const disciplinaNome = busca.get('nome');
+  const motivoSugerido = busca.get('motivo');
+  const [motivo, setMotivo] = useState(
+    motivoSugerido && MOTIVOS.includes(motivoSugerido) ? motivoSugerido : MOTIVOS[0],
+  );
+  const [texto, setTexto] = useState(disciplinaNome ? `Preciso de ajuda em ${disciplinaNome}. ` : '');
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -37,7 +45,7 @@ export function MeuApoio() {
     try {
       await api('/analitico/meu/apoio', {
         method: 'POST',
-        body: JSON.stringify({ disciplina_id: null, motivo, texto }),
+        body: JSON.stringify({ disciplina_id: disciplinaId, motivo, texto }),
       });
       setTexto('');
       pedidos.recarregar();
@@ -54,7 +62,10 @@ export function MeuApoio() {
         <div className="cartao-topo">
           <div>
             <h2>Pedir apoio</h2>
-            <p className="cartao-sub">A coordenação recebe o pedido e acompanha até concluir.</p>
+            <p className="cartao-sub">
+              A coordenação recebe o pedido e acompanha até concluir.
+              {disciplinaNome && <> Disciplina: <strong>{disciplinaNome}</strong>.</>}
+            </p>
           </div>
         </div>
         <form className="coluna" onSubmit={enviar}>

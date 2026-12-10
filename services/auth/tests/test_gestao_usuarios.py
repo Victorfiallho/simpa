@@ -203,3 +203,13 @@ def test_so_admin_redefine_senha(cliente, sessoes):  # noqa: F811
         f"/usuarios/{alvo}/senha", json={"senha": "nova-senha-456"}, headers=como("coordenador")
     )
     assert resposta.status_code == 403
+
+
+def test_segundo_login_para_o_mesmo_aluno_responde_409(cliente, sessoes):  # noqa: F811
+    base = {**NOVO, "role": "aluno", "aluno_id": 21}
+    primeiro = {**base, "nome_usuario": "aluno.a", "email": "a@simpa.dev"}
+    segundo = {**base, "nome_usuario": "aluno.b", "email": "b@simpa.dev"}
+    assert cliente.post("/usuarios", json=primeiro, headers=como_admin(sessoes)).status_code == 201
+    resposta = cliente.post("/usuarios", json=segundo, headers=como_admin(sessoes))
+    assert resposta.status_code == 409
+    assert resposta.json()["erro"]["codigo"] == "ALUNO_COM_LOGIN"

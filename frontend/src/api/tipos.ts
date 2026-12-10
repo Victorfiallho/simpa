@@ -62,6 +62,9 @@ export interface InscricaoPainel {
   situacao: Situacao;
   criterios: string[];
   justificativa: string;
+  /** Situação da inscrição no acadêmico: 'ativa' (em curso), 'concluida', 'trancada'… */
+  inscricao_status: string;
+  periodo_letivo: string;
 }
 
 export interface Achado {
